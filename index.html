@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World map trainer</title>
+<meta name="description" content="Learn world geography with interactive maps: countries and territories, capitals, flags, the 50 US states and the world's oceans, seas, lakes and rivers. Explore, learn, quiz yourself and track your progress.">
+<meta name="claude:search" content="An interactive geography trainer with clickable maps of every continent, where clicking a country opens a card with its flag, capital, population, subdivisions and a short Wikipedia summary. Flag flashcards by continent and US region help you memorise every country and state flag. A Learn mode lets you drag names, capitals or flags from a word bank onto the map. Quiz modes show a blank map and ask you to find a country, its capital or its flag, plus the 50 US states and their capitals, and oceans, seas, lakes and rivers. Progress bars track how many places are learned in each region. Similar to map quiz games like Seterra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--pink:#f15a30;--orange:#9a72aa;--citron:#8b835b;--blue:#5a82b3;--hdr:#1f2a3a;
+--bg:light-dark(#ffffff,#15181f);--ink:light-dark(#1f2430,#eef1f6);--mute:light-dark(#5d6573,#aab3c2);
+--panel:light-dark(#f2f5f9,#1e2430);--line:light-dark(#d7e0ea,#323b4b);
+--sea:light-dark(#dce7f3,#16253a);--land:light-dark(#ebe9e2,#2e3138);--landline:light-dark(#ffffff,#15181f);
+--reg:light-dark(#d5d0b6,#5b5640);--learned:light-dark(#8b835b,#b3aa7c);--seawater:light-dark(#b2c9e5,#2d4e78);--lake:light-dark(#8fb0d8,#4a6f9e);--river:light-dark(#5a82b3,#8fb0d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.swt{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-2px}.swt i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+dialog.pal{border:0;border-radius:20px;padding:0;width:min(760px,94vw);max-height:86vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.pal::backdrop{background:rgba(10,14,20,.5)}
+.pal .ph{position:sticky;top:0;background:var(--bg);padding:18px 20px 10px;border-bottom:1px solid var(--line);z-index:1}
+.pal .ph h2{margin:0 0 4px;font-size:22px}.pal .ph p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.pal .pf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pal .pf button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;min-height:36px;font-size:14px}
+.pal .pf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pal .pf .x{margin-left:auto;font-size:20px;width:40px;padding:0}
+.pal .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px 20px}
+.pal .pg button{border:2px solid transparent;background:var(--panel);border-radius:14px;padding:6px;text-align:left;font-size:13px;color:var(--mute)}
+.pal .pg button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
+.pal .pg .st{display:flex;height:44px;border-radius:9px;overflow:hidden;margin-bottom:5px}.pal .pg .st i{flex:1}
+.pal .pcr{padding:4px 20px 18px;color:var(--mute);font-size:13px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--blue);color:var(--on-blue,#fff);padding:14px max(16px,calc(50% - 680px)) 0;position:relative}
+.tutbtn{position:absolute;top:14px;right:max(16px,calc(50% - 680px));border:0;border-radius:999px;background:var(--hdr);color:#fff;padding:9px 16px;min-height:40px;font-weight:700;z-index:2}
+.tutbtn:hover{background:var(--pink);color:var(--on-pink,#fff)}
+@media(max-width:640px){.tutbtn{position:static;margin-bottom:8px}}
+.tour-spot{position:fixed;z-index:1000;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,14,24,.6),0 0 0 3px var(--orange);pointer-events:none;transition:all .25s ease}
+.tour-block{position:fixed;inset:0;z-index:999}
+.tour-pop{position:fixed;z-index:1001;width:min(380px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35);transition:top .25s ease,left .25s ease}
+.tour-pop h3{margin:0 0 6px;font-size:18px}.tour-pop p{margin:0 0 8px;font-size:14.5px;line-height:1.5}.tour-pop ul{margin:0 0 8px;padding-left:18px;font-size:14.5px;line-height:1.5}
+.tour-pop .tnav{display:flex;align-items:center;gap:8px;margin-top:10px}.tour-pop .tnav .n{color:var(--mute);font-size:13px;margin-right:auto}
+.tour-pop .btn{min-height:38px;padding:8px 14px}
+.tourdlg{border:0;border-radius:18px;padding:20px 22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.tourdlg::backdrop{background:rgba(10,14,24,.55)}.tourdlg h2{margin:0 0 6px}.tourdlg p{margin:0 0 12px;color:var(--mute)}
+.tourpick{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:10px;font:inherit;cursor:pointer}
+.tourpick:hover,.tourpick:focus-visible{border-color:var(--pink)}.tourpick b{font-size:16px}.tourpick span{font-size:14px;color:var(--mute);line-height:1.45}
+.tourdlg .tnav{display:flex;justify-content:flex-end}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:4px 0;font-weight:800;letter-spacing:-.5px}
+.seg{display:flex;background:var(--hdr);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:#fff;padding:9px 18px;border-radius:999px;min-height:40px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pink);color:var(--on-pink,#fff)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:var(--tabbg,rgba(255,255,255,.2));color:var(--on-blue,#fff);padding:10px 16px 12px;border-radius:14px 14px 0 0;min-height:44px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tabs small{opacity:.7;margin-left:6px}
+.tabs button.sub{align-self:flex-end;min-height:36px;padding:7px 12px 8px;font-size:14px}
+.tabsep{align-self:flex-end;padding:0 4px 10px 14px;font-size:12.5px;opacity:.8;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px max(16px,calc(50% - 680px)) 32px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--sea);border-radius:20px;overflow:hidden;height:min(72vh,720px);min-height:380px;touch-action:none}
+svg.map{width:100%;height:100%;display:block;cursor:grab}
+svg.map:active{cursor:grabbing}
+.c{fill:var(--land);stroke:var(--landline);stroke-width:.6;vector-effect:non-scaling-stroke}
+.c.on{fill:var(--reg);cursor:pointer}
+.c.on.learned{fill:var(--learned)}
+.c.on:hover{fill:var(--orange)}
+.c.sel{fill:var(--pink)!important}
+.c.on.hl{fill:var(--hl)}.c.on.hl.dim{fill:var(--land);opacity:.55}.c.on.hl:hover{fill:var(--orange);opacity:1}
+.dot.on.hl{stroke:var(--hl);stroke-width:2.6;stroke-opacity:1;fill:var(--hl);fill-opacity:.35}.dot.on.hl.dim{opacity:.25}
+.hlbox{position:absolute;left:12px;bottom:12px;background:var(--bg);border-radius:14px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);max-width:min(330px,calc(100% - 80px));font-size:13px}
+.hlbox select{font:inherit;margin-left:4px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.legend{display:flex;flex-direction:column;gap:2px;margin-top:6px}.legend:empty{display:none}
+.legend button{all:unset;display:flex;align-items:center;gap:7px;cursor:pointer;padding:0 4px;border-radius:6px;line-height:1.3;font-size:12.5px}.legend a{color:inherit;font-weight:600}
+.legend button:hover{background:var(--line)}.legend button.off{opacity:.4}
+.legend i{width:13px;height:13px;border-radius:4px;flex:none;background:var(--hl)}.legend small{color:var(--mute);margin-left:auto;padding-left:8px}
+.src{font-size:12px;color:var(--mute);margin:8px 0 0}
+.facts.cult{grid-template-columns:minmax(120px,190px) 1fr;margin-top:12px}.facts.cult dd{font-weight:400}
+.figs{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.figs li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.4}
+.figs a{font-weight:700;color:inherit;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:2px}
+.figs .yrs{color:var(--mute);font-size:13px}.figs span:not(.yrs){color:var(--mute);font-size:13px}
+.c.tiny.on{stroke:var(--ink);stroke-width:1.2}
+.dot{fill:var(--ink);fill-opacity:0;stroke:var(--ink);stroke-width:1.6;stroke-opacity:.75;vector-effect:non-scaling-stroke;opacity:0;pointer-events:none}
+.dot.on{opacity:1;pointer-events:all;cursor:pointer}
+.dot.on:hover,.dot.hov{stroke:var(--orange);stroke-width:2.5;fill:var(--orange);fill-opacity:.15;stroke-opacity:1}
+.dot.sel{stroke:var(--pink)!important;stroke-width:2.5;stroke-opacity:1}
+.dot.on.learned{stroke:var(--learned);stroke-opacity:1}
+.dot.ok,.dot.bad,.dot.reveal{fill-opacity:.2;stroke-width:2.5;stroke-opacity:1}
+.ok{fill:var(--citron)!important;stroke:var(--citron)!important}
+.auto{fill:var(--orange)!important;stroke:var(--orange)!important}
+.dot.auto{fill-opacity:.2;stroke-width:2.5;stroke-opacity:1}
+.bad{fill:var(--pink)!important;stroke:var(--pink)!important}
+.reveal{fill:var(--orange)!important;stroke:var(--orange)!important;animation:pulse .6s ease-in-out 4 alternate}
+@keyframes pulse{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.reveal{animation:none}}
+.w{vector-effect:non-scaling-stroke}
+.w.poly{fill:var(--sea);stroke:var(--seawater);stroke-width:.6}
+.w.lake{fill:var(--lake);stroke:none}
+.w.line{fill:none;stroke:var(--seawater);stroke-width:.9;stroke-linecap:round}
+.w.on.line{stroke:var(--river)}
+.w.on.poly{fill:var(--seawater);cursor:pointer}
+.w.on.lake{fill:var(--river);cursor:pointer}
+.w.on.line{stroke-width:2.4}
+.w.on.learned.poly,.w.on.learned.lake{fill:var(--citron)}
+.w.on.learned.line{stroke:var(--citron)}
+.hit{fill:none;stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;pointer-events:none}
+.hit.on{pointer-events:stroke;cursor:pointer}
+.hit.lakehit{stroke-width:8}
+.w.on.hov.poly,.w.on.hov.lake{fill:var(--orange)}.w.on.hov.line{stroke:var(--orange)}
+.landw{fill:var(--land);stroke:none;pointer-events:none}
+.grat{fill:none;stroke:var(--seawater);stroke-opacity:.45;stroke-width:.5;pointer-events:none}
+.gi.w.poly.quiet{fill:none;stroke:none;pointer-events:none}
+.gi{pointer-events:none}.gi.on{pointer-events:auto}.gi.hit.on{pointer-events:stroke}
+.st{fill:none;stroke:var(--landline);stroke-width:.4;vector-effect:non-scaling-stroke;stroke-opacity:.8}
+.st.stoff{pointer-events:none}.st.on{fill:var(--reg);stroke-width:.7;stroke-opacity:1;cursor:pointer}.st.on:hover{fill:var(--orange)}
+.st.ok{fill:var(--citron)!important}.st.bad{fill:var(--pink)!important}.st.reveal{fill:var(--orange)!important;animation:pulse .6s ease-in-out 4 alternate}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:22px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--hdr);color:#fff;padding:5px 10px;border-radius:8px;font-size:14px;white-space:nowrap;display:none;transform:translate(-50%,-140%)}
+.prompt{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--bg);border-radius:16px;padding:10px 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);text-align:center;max-width:calc(100% - 90px)}
+.prompt b{display:block;font-size:clamp(20px,3vw,28px);line-height:1.15}
+.prompt span{font-size:13px;color:var(--mute)}
+.qflag{display:block;height:72px;max-width:120px;margin:6px auto 0;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.qt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.qt button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--bg);font-weight:500}
+.qt button[aria-pressed=true]{background:var(--blue);color:var(--on-blue,#fff);font-weight:700}
+.flash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.fc-top{display:flex;justify-content:space-between;width:min(100%,520px);font-size:14px;color:var(--mute);font-weight:500}
+.fcard{position:relative;width:min(100%,520px);aspect-ratio:4/3;max-height:52vh;border:0;padding:0;background:none;perspective:1200px}
+.fcard .face{position:absolute;inset:0;border-radius:22px;background:var(--bg);box-shadow:0 6px 24px rgba(31,42,58,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px;backface-visibility:hidden;transition:transform .45s}
+.fcard .front img{width:88%;max-height:78%;object-fit:contain;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.fcard .front em{font-style:normal;font-size:13px;color:var(--mute);margin-top:8px}
+.fcard .back{transform:rotateY(180deg)}
+.fcard .back img{height:34%;border-radius:4px;box-shadow:0 0 0 1px var(--line);margin-bottom:6px}
+.fcard .back b{font-size:clamp(24px,4vw,36px);line-height:1.1;text-align:center}
+.fcard .back span{color:var(--mute)}
+.fcard .back i{font-style:normal;background:var(--citron);color:var(--on-citron,#fff);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;margin-top:6px}
+.fcard.flip .front{transform:rotateY(-180deg)}.fcard.flip .back{transform:rotateY(0)}
+@media(prefers-reduced-motion:reduce){.fcard .face{transition:none}}
+.fc-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-ctl #fprev,.fc-ctl #fnext{font-size:24px;padding:6px 18px}
+.fc-ctl.small .btn{font-weight:500;min-height:40px;padding:8px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--panel);font-weight:500}
+.chips button small{color:var(--mute);margin-left:4px}
+.chips button[aria-pressed=true]{background:var(--blue);color:var(--on-blue,#fff)}.chips button[aria-pressed=true] small{color:var(--on-blue,#fff)}
+.prog .sub{margin-left:12px!important}.prog .sub .row{font-size:14px}
+.bar.thin{height:8px;margin:0}
+.pg{display:grid;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}.pg:last-child{border:0}
+.prog .pgh{display:flex!important;align-items:center;gap:8px}.pgh .pct{margin-left:auto;font-weight:700}
+.prog .pgr{display:grid!important;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.pgr .pct{text-align:right}.prog .pgr.sub{margin-left:10px!important;grid-template-columns:8.5em minmax(0,1fr) 3em}
+.badge{display:inline-block;background:var(--orange);color:var(--on-orange,#fff);border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700;line-height:1.5}
+.wikicard{margin-top:16px}.wikicard .wiki{margin-top:0;max-width:75ch}
+.wikicard a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;max-height:min(46vh,420px);overflow:auto;padding:2px}
+.chip{border:0;border-radius:10px;padding:7px 11px;min-height:36px;background:var(--bg);box-shadow:0 1px 3px rgba(31,42,58,.15);font-size:14px;font-weight:500;cursor:grab;touch-action:none;user-select:none}
+.chip.on{outline:3px solid var(--pink)}
+.chip.dragging{opacity:.35}
+.bank.flags .chip{padding:4px}
+.chip img{display:block;height:34px;border-radius:3px;pointer-events:none}
+.ghost{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-120%);cursor:grabbing;box-shadow:0 6px 18px rgba(31,42,58,.3)}
+.btn:disabled{opacity:.45;cursor:default}
+.about{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+.about:not(:has(figure)){grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.about{grid-template-columns:minmax(0,1fr)}}
+.cap{margin:0}.cap img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;background:var(--line);display:block}
+.cap figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}.cap figcaption b{color:var(--ink)}
+.lbl{fill:var(--ink);stroke:var(--bg);paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-weight:600;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:500}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border-radius:20px;padding:18px}
+.card h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.prog{display:grid;gap:10px}
+.prog button{all:unset;display:block;cursor:pointer;border-radius:10px;padding:4px 6px;margin:-4px -6px}
+.prog button:focus-visible{outline:3px solid var(--orange)}
+.prog .row{display:flex;justify-content:space-between;font-size:15px}
+.prog .row span{color:var(--mute);font-size:14px}
+.bar{height:12px;border-radius:99px;background:light-dark(#dde5ee,#2a3240);overflow:hidden;position:relative;margin-top:4px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.bar i.seen{opacity:.35}
+.legend{font-size:13px;color:var(--mute);margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+.info{position:relative}
+.info .flag{width:100%;aspect-ratio:4/3;max-height:190px;object-fit:contain;border-radius:10px;background:var(--bg);display:block;margin-bottom:12px}
+.info h2{font-size:26px;margin:0}
+.info .off{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.facts{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:500}
+.wiki{font-size:15px;margin:14px 0 8px;line-height:1.55}
+.wiki p{margin:0 0 8px}
+.culh{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.info a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);font-size:20px}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pink);color:var(--on-pink,#fff);font-weight:700}
+.btn.alt{background:var(--bg);color:var(--ink)}
+.qs{display:flex;gap:16px;margin:4px 0 14px}
+.qs div{flex:1;background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.qs b{display:block;font-size:28px;line-height:1.1}
+.qs span{font-size:13px;color:var(--mute)}
+.msg{min-height:24px;font-weight:500;margin:0 0 12px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+label.opt{display:flex;gap:8px;align-items:center;font-size:15px;margin:10px 0 0}
+label.opt input{width:20px;height:20px;accent-color:var(--pink)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+footer{padding:0 max(16px,calc(50% - 680px)) 28px;color:var(--mute);font-size:13px}
+@media(max-width:900px){.info.open{position:fixed;left:8px;right:8px;bottom:8px;max-height:70vh;overflow:auto;z-index:5;box-shadow:0 -4px 24px rgba(0,0,0,.25)}}
+</style>
+</head>
+<body>
+<header>
+  <button class="tutbtn" id="tutbtn" aria-haspopup="dialog">? Tutorial</button>
+  <dialog class="tourdlg" id="tourdlg" aria-labelledby="tourh">
+    <h2 id="tourh">Take a tour</h2>
+    <p>Pick a tour. You can stop either one at any time.</p>
+    <button class="tourpick" data-tour="quick"><b>Quick tour</b><span>About 1 minute, 10 steps. The main ways to learn: the map, Learn mode, quizzes, flag cards and your progress.</span></button>
+    <button class="tourpick" data-tour="full"><b>Full tour</b><span>About 3 minutes, 16 steps. Everything on the site, including place facts, coloring the map, the globe, the Extreme quiz and colors.</span></button>
+    <div class="tnav"><button class="btn alt" data-tour="x">Not now</button></div>
+  </dialog>
+  <div class="top">
+    <h1>World map trainer</h1>
+    <div class="row2">
+      <div class="seg" role="group" aria-label="What to learn">
+        <button id="k-countries" aria-pressed="true">Countries &amp; territories</button>
+        <button id="k-states" aria-pressed="false">US states</button>
+        <button id="k-water" aria-pressed="false">Bodies of water</button>
+        <button id="k-globe" aria-pressed="false">Globe</button>
+      </div>
+      <div class="seg" role="group" aria-label="Mode">
+        <button id="m-explore" aria-pressed="true">Explore</button>
+        <button id="m-learn" aria-pressed="false">Learn</button>
+        <button id="m-quiz" aria-pressed="false">Quiz</button>
+        <button id="m-flash" aria-pressed="false">Flag cards</button>
+        <button id="m-extreme" aria-pressed="false" hidden>Extreme quiz</button>
+      </div>
+      <div class="seg"><button id="palbtn" aria-haspopup="dialog"><span class="swt" id="palswt"></span>Colors</button></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Region"></nav>
+</header>
+<dialog class="pal" id="paldlg" aria-labelledby="paltitle">
+  <div class="ph">
+    <h2 id="paltitle">Color schemes</h2>
+    <p>Pick any of the 348 combinations from Sanzo Wada's <i>A Dictionary of Color Combinations</i>. Your choice is saved in this browser.</p>
+    <div class="pf" id="palf" role="group" aria-label="Filter by number of colors"></div>
+  </div>
+  <div class="pg" id="palg"></div>
+  <p class="pcr">Palettes from <i>A Dictionary of Color Combinations</i> by Sanzo Wada (1933), color data by Matt DesLauriers (MIT license), as shown on dictionaryofcolorcombinations.com. Very light or very dark colors are adjusted a little where they would be hard to see on the map.</p>
+</dialog>
+<main>
+  <section>
+    <div class="chips" id="chips" role="group" aria-label="Continent" hidden></div>
+    <div class="mapbox" id="mapbox">
+      <div class="loading" id="loading">Loading maps…</div>
+      <svg class="map" id="map" aria-label="Map"></svg>
+      <div class="zoom">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zreset" aria-label="Reset view" style="font-size:16px">⟲</button>
+      </div>
+      <div class="prompt" id="prompt" hidden></div>
+      <div class="hlbox" id="hlbox" hidden>
+        <label>Highlight <select id="hlsel"></select></label>
+        <div class="legend" id="hllegend"></div>
+      </div>
+      <div class="flash" id="flash" hidden></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="card wikicard" id="wikibox" hidden></div>
+  </section>
+  <aside>
+    <div class="card info" id="info" hidden></div>
+    <div class="card" id="quizcard" hidden></div>
+    <div class="card" id="learncard" hidden></div>
+    <div class="card">
+      <h2 id="progtitle">Your progress</h2>
+      <div class="prog" id="prog"></div>
+      <div class="legend" id="legend"></div>
+      <p class="note" id="prognote">Each bar shows your best full quiz score. Get 100% on all of a region's bars to earn a prestige star, then the bars reset. Click a bar to take that quiz.</p>
+      <p class="note" id="savenote">Progress is saved in this browser.</p>
+    </div>
+  </aside>
+</main>
+<footer>Countries follow the Unicode CLDR list (264 places): ISO 3166-1 plus Kosovo, with Ascension, Tristan da Cunha, the Canary Islands, Ceuta and Melilla, Diego Garcia, Clipperton and the nine US Minor Outlying Islands shown separately. Borders follow UN-recognized lines where the source data differs. US states use 2020 census populations. Very small countries and territories show as dots. Map shapes from Natural Earth, country data from REST Countries and ISO 3166-2, summaries from Wikipedia. Drag to pan (or spin the globe), scroll, pinch or double-click to zoom. <a href="privacy.html">Privacy policy</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['var(--pink)', 'var(--citron)', 'var(--blue)', 'var(--orange)'];
+
+// Region views: [center lon, center lat, [lon,lat] corners to fit]
+const REGIONS = {
+  'Africa': [17, 2, [[-20, 37], [52, 37], [52, -36], [-20, -36]]],
+  'Europe': [15, 54, [[-25, 35], [40, 35], [45, 70], [-25, 70]]],
+  'Asia': [90, 30, [[30, 50], [150, 50], [140, -10], [60, -10], [30, 10]]],
+  'North America': [-95, 40, [[-168, 70], [-55, 70], [-60, 8], [-100, 5], [-170, 55]]],
+  'South America': [-60, -20, [[-82, 13], [-34, 13], [-34, -56], [-82, -56]]],
+  'Oceania': [165, -5, [[112, -10], [112, -47], [180, -47], [215, -25], [215, 31], [135, 31]]],
+  'Antarctica': [0, -90, [[0, -55], [90, -55], [180, -55], [-90, -55]]],
+};
+const WTYPES = ['Oceans', 'Seas, gulfs and bays', 'Lakes', 'Rivers'];
+
+const ALLST = 'All 50 states';
+const SREG = [ALLST, 'Northeast', 'Midwest', 'South', 'West'];
+const inSt = (id, g) => g === ALLST || ST[id]?.region === g;
+const S = { wcont: 'All', kind: 'countries', mode: 'explore', cur: { countries: 'Africa', states: ALLST, water: 'Oceans', globe: 'Whole world' }, qtype: 'place', sel: null };
+const KL = { countries: 'c', states: 's', water: 'w', globe: 'c' };
+// progress key: base map key, plus quiz type for capital/flag quizzes
+const qt = () => S.kind === 'water' || (S.qtype === 'leader' && S.mode !== 'quiz' && S.mode !== 'learn') ? 'place' : S.qtype;
+// the country's leader for the Leaders quiz: head of government, or head of state where there is no separate one
+const leaderText = c => { if (!c) return ''; const t = c.hog && !/Council|Commission/.test(c.hog) ? c.hog : c.hos; return (t || '').split(';')[0].replace(/\s*\((since|for the period)[^)]*\)/g, '').trim(); };
+const leaderOf = id => S.kind === 'states' ? (ST[id]?.gov ? 'Governor ' + ST[id].gov : '') : leaderText(C[id]);
+const fcKey = () => S.kind === 'states' ? 'sfc' : 'cfc';
+const fkey = id => S.kind === 'states' ? 's:' + id : id;
+const pkey = () => S.mode === 'flash' ? fcKey() : KL[S.kind] + (S.mode === 'quiz' && qt() !== 'place' ? qt() : '');
+let tinyT, C, ST, world, water, usmap, flags = null, wiki = {}, P = { c: {}, w: {} };
+let zoomer, gRoot, k = 1;
+
+// ---------- progress storage ----------
+let db = null, uid = null, saveT = null;
+try { const s = JSON.parse(localStorage.getItem('wmt-progress')); if (s && s.c) P = s; } catch (e) {}
+// One-time change: US states gained a Flags bar. Stars earned with only Names + Capitals are taken back;
+// those perfect scores fill the first level's bars, and a perfect flag round earned since then counts toward it.
+function migrateStates3(p) {
+  if ((p.mig ||= {}).states3) return p;
+  const best = p.best ||= {}, prest = p.prest ||= {};
+  for (const [rk, n] of Object.entries(prest)) {
+    if (!rk.startsWith('s:') || !(n > 0)) continue;
+    const flag = best[`${rk}:${n}:flag`] || 0;
+    for (const k of Object.keys(best)) if (k.startsWith(rk + ':') && !k.startsWith(rk + ':0:')) delete best[k];
+    best[`${rk}:0:place`] = 1; best[`${rk}:0:capital`] = 1;
+    if (flag >= 1) { prest[rk] = 1; delete best[`${rk}:0:place`]; delete best[`${rk}:0:capital`]; }
+    else { delete prest[rk]; if (flag) best[`${rk}:0:flag`] = flag; }
+  }
+  p.mig.states3 = 1; return p;
+}
+if (!P.mig?.states3) { migrateStates3(P); try { localStorage.setItem('wmt-progress', JSON.stringify(P)); } catch (e) {} }
+function save() {
+  try { localStorage.setItem('wmt-progress', JSON.stringify(P)); } catch (e) {}
+  if (db && uid) { clearTimeout(saveT); saveT = setTimeout(() => db.doc(`data/users/${uid}/progress`).set({ json: JSON.stringify(P) }).catch(() => {}), 1200); }
+}
+(async () => {
+  try {
+    if (!window.claude?.use) return;
+    const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!d || !u) return;
+    const id = await u.id(); if (!id) return;
+    const snap = await d.doc(`data/users/${id}/progress`).get();
+    if (snap.exists) {
+      const remote = migrateStates3(JSON.parse(snap.data().json || '{}'));
+      for (const g of Object.keys(remote)) for (const [key, v] of Object.entries(remote[g] || {})) {
+        if (g === 'best' || g === 'prest' || g === 'mig') { (P[g] ||= {})[key] = Math.max(P[g][key] || 0, +v || 0); continue; }
+        const l = (P[g] ||= {})[key] || {}; P[g][key] = { s: Math.max(l.s|0, v.s|0), r: Math.max(l.r|0, v.r|0), x: Math.max(l.x|0, v.x|0), l: l.l || v.l };
+      }
+    }
+    db = d; uid = id; $('savenote').textContent = 'Progress is saved to your Claude account, so it follows you between devices.';
+    save(); renderProgress(); paint();
+  } catch (e) {}
+})();
+const rec = (g, id) => ((P[g] ||= {})[id] ||= {});
+const got = (g, id) => (P[g] || {})[id];
+// ---------- best scores and prestige ----------
+const TYPES = { countries: ['place', 'capital', 'flag'], states: ['place', 'capital', 'flag'], water: ['place'] };
+const TLABEL = { place: 'Names', capital: 'Capitals', flag: 'Flags' };
+const TCOL = { place: 'var(--pink)', capital: 'var(--citron)', flag: 'var(--blue)' };
+const rkey = (kind, g) => KL[kind] + ':' + g;
+const prestOf = rk => (P.prest || {})[rk] | 0;
+const bestKey = (kind, g, t, cont) => `${rkey(kind, g)}:${prestOf(rkey(kind, g))}:${t}${cont && cont !== 'All' ? ':' + cont : ''}`;
+const bestOf = (kind, g, t, cont) => (P.best || {})[bestKey(kind, g, t, cont)] || 0;
+function barValue(kind, g, t) {
+  const world = bestOf(kind, g, t);
+  if (kind !== 'water' || !hasCont(g)) return world;
+  const all = members(g).length; let sum = 0;
+  for (const ct of CONTS) sum += bestOf(kind, g, t, ct) * members(g, ct).length;
+  return Math.max(world, all ? sum / all : 0);
+}
+function recordBest() {
+  if (!Q || !Q.bk) return;
+  const v = Q.firstTry / Q.total;
+  (P.best ||= {})[Q.bk] = Math.max(P.best[Q.bk] || 0, v);
+  if (TYPES[Q.kind].every(t => barValue(Q.kind, Q.group, t) >= 0.9999)) {
+    const rk = rkey(Q.kind, Q.group); (P.prest ||= {})[rk] = prestOf(rk) + 1; Q.prest = P.prest[rk]; Q.bk = null;
+  }
+  save();
+}
+
+// ---------- data ----------
+async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
+Promise.all([getJSON('countries.json'), getJSON('world.json'), getJSON('water.json'), getJSON('states.json'), getJSON('usmap.json'), getJSON('tiny.json')]).then(([c, w, wt, st, us, tn]) => {
+  C = c; world = w; water = wt; ST = st; usmap = us; tinyT = tn;
+  $('loading').remove();
+  init();
+}).catch(e => { $('loading').textContent = 'Could not load the map data. Try reloading the page.'; });
+let capInfo = null;
+$('hlsel').onchange = e => { const k = hlKind(); if (k) HL.keys[k] = e.target.value; HL.only = null; paint(); };
+getJSON('capinfo.json').then(c => { capInfo = c; }).catch(() => {});
+let culture = {};
+let cultFB = {};
+getJSON('culturefb.json').then(f => { cultFB = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
+let figs = {};
+getJSON('figures.json').then(f => { figs = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
+getJSON('culture.json').then(c => { culture = c; if (S.sel) showInfo(S.sel); }).catch(() => {});
+getJSON('wiki.json').then(w => { wiki = w; if (S.sel) showInfo(S.sel); }).catch(() => {});
+function loadFlags() { return flags ? Promise.resolve(flags) : Promise.all([getJSON('flags.json'), getJSON('sflags.json').catch(() => ({}))]).then(([f, s]) => (flags = Object.assign(f, s))); }
+
+let countryFeats, waterFeats, landFeat, byA3 = {};
+function init() {
+  countryFeats = topojson.feature(world, world.objects.countries).features.concat(tinyT.features);
+  landFeat = topojson.merge(world, world.objects.countries.geometries);
+  waterFeats = topojson.feature(water, water.objects.water).features;
+  for (const c of Object.values(C)) byA3[c.a3] = c;
+  const svg = d3.select('#map');
+  gRoot = svg.append('g');
+  zoomer = d3.zoom().scaleExtent([1, 40]).on('zoom', e => {
+    if (S.kind === 'globe') { gRoot.attr('transform', null); return globeZoom(e); }
+    gRoot.attr('transform', e.transform); k = e.transform.k;
+    gRoot.selectAll('circle.dot').attr('r', d => dotR() );
+    updateLabels();
+  });
+  // double-click (or double-tap) zooms in on that spot; shift + double-click zooms out
+  svg.call(zoomer).on('dblclick.zoom', e => {
+    e.preventDefault?.();
+    const t = e.changedTouches?.[0], r = svg.node().getBoundingClientRect();
+    const p = t ? [t.clientX - r.left, t.clientY - r.top] : d3.pointer(e, svg.node());
+    svg.transition().duration(350).call(zoomer.scaleBy, e.shiftKey ? 1 / 2 : 2, p.every(Number.isFinite) ? p : null);
+  });
+  $('zin').onclick = () => svg.transition().call(zoomer.scaleBy, 1.6);
+  $('zout').onclick = () => svg.transition().call(zoomer.scaleBy, 1 / 1.6);
+  $('zreset').onclick = () => svg.transition().call(zoomer.transform, d3.zoomIdentity);
+  new ResizeObserver(() => draw()).observe($('mapbox'));
+  const h = location.hash.slice(1);
+  if (h === 'water' || h === 'states' || h === 'globe') S.kind = h;
+  buildTabs(); renderProgress();
+}
+const dotR = () => Math.max(2, 8 / Math.sqrt(k));
+
+// ---------- tabs ----------
+function groups() { return S.kind === 'globe' ? ['Whole world'] : S.kind === 'countries' ? Object.keys(REGIONS) : S.kind === 'states' ? SREG : WTYPES; }
+function current() { return S.cur[S.kind]; }
+const CONTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
+const hasCont = g => g === 'Lakes' || g === 'Rivers';
+const wcont = () => S.kind === 'water' && hasCont(S.cur.water) ? S.wcont : 'All';
+function members(g, cont) {
+  if (S.kind === 'globe') return Object.keys(C);
+  if (S.kind === 'states') return Object.values(ST).filter(x => inSt(x.id, g) && !((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'leader' && !x.gov)).map(x => x.id);
+  if (S.kind === 'water') return waterFeats.filter(f => f.properties.type === g && (!cont || cont === 'All' || f.properties.cont === cont)).map(f => f.id);
+  let list = Object.values(C).filter(c => c.region === g);
+  if ((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'capital') list = list.filter(c => c.capital.length);
+  if ((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'leader') list = list.filter(c => S.kind === 'states' ? c.gov : c.independent && leaderText(c));
+  // flag quizzes and cards skip places that fly another place's flag (e.g. Réunion uses France's) or have none
+  if (((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'flag') || S.mode === 'flash') list = list.filter(c => !('flagOf' in c));
+  return list.map(c => c.id);
+}
+function buildTabs() {
+  const gl = S.kind === 'globe';
+  if (gl && !['explore', 'extreme'].includes(S.mode)) S.mode = 'explore';
+  if (!gl && S.mode === 'extreme') S.mode = 'explore';
+  if (!gl) X = null;
+  ['m-learn', 'm-quiz', 'm-flash'].forEach(i => $(i).hidden = gl); $('m-extreme').hidden = !gl;
+  $('k-globe').setAttribute('aria-pressed', gl); $('m-extreme').setAttribute('aria-pressed', S.mode === 'extreme');
+  $('k-countries').setAttribute('aria-pressed', S.kind === 'countries');
+  $('k-water').setAttribute('aria-pressed', S.kind === 'water');
+  $('k-states').setAttribute('aria-pressed', S.kind === 'states');
+  $('m-explore').setAttribute('aria-pressed', S.mode === 'explore');
+  renderHL();
+  $('m-quiz').setAttribute('aria-pressed', S.mode === 'quiz');
+  $('m-learn').setAttribute('aria-pressed', S.mode === 'learn');
+  $('m-flash').setAttribute('aria-pressed', S.mode === 'flash');
+  const fl = S.mode === 'flash';
+  $('flash').hidden = !fl; $('map').style.visibility = fl ? 'hidden' : ''; document.querySelector('.zoom').hidden = fl;
+  $('tabs').innerHTML = groups().map(g => (S.kind === 'states' && g === 'Northeast' ? '<span class="tabsep">By Census region</span>' : '') + `<button data-g="${esc(g)}" class="${S.kind === 'states' && g !== ALLST ? 'sub' : ''}" aria-pressed="${g === current()}">${esc(g)}<small>${members(g).length}</small></button>`).join('');
+  $('progtitle').textContent = gl ? 'Extreme quiz' : S.kind === 'water' ? 'Progress by type' : 'Progress by region';
+  const showC = S.kind === 'water' && hasCont(S.cur.water);
+  if (showC && S.wcont !== 'All' && !members(S.cur.water, S.wcont).length) S.wcont = 'All';
+  $('chips').hidden = !showC;
+  $('chips').innerHTML = showC ? ['All', ...CONTS].filter(c => c === 'All' || members(S.cur.water, c).length).map(c => `<button data-c="${esc(c)}" aria-pressed="${c === S.wcont}">${c === 'All' ? 'Whole world' : esc(c)} <small>${members(S.cur.water, c).length}</small></button>`).join('') : '';
+  draw(); renderProgress(); startQuizIfNeeded(); if (fl) startFlash(false);
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.wcont = b.dataset.c; closeInfo(); buildTabs(); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.cur[S.kind] = b.dataset.g;
+  closeInfo(); buildTabs();
+});
+$('k-globe').onclick = () => { S.kind = 'globe'; history.replaceState(null, '', '#globe'); closeInfo(); buildTabs(); };
+$('m-extreme').onclick = () => { S.mode = 'extreme'; closeInfo(); buildTabs(); };
+$('k-countries').onclick = () => { S.kind = 'countries'; history.replaceState(null, '', '#countries'); closeInfo(); buildTabs(); };
+$('k-water').onclick = () => { S.kind = 'water'; if (S.mode === 'flash') S.mode = 'explore'; history.replaceState(null, '', '#water'); closeInfo(); buildTabs(); };
+$('k-states').onclick = () => { S.kind = 'states'; history.replaceState(null, '', '#states'); closeInfo(); buildTabs(); };
+$('m-explore').onclick = () => { S.mode = 'explore'; Q = null; buildTabs(); };
+$('m-learn').onclick = () => { S.mode = 'learn'; Q = null; closeInfo(); buildTabs(); };
+$('m-quiz').onclick = () => { S.mode = 'quiz'; closeInfo(); buildTabs(); };
+$('m-flash').onclick = () => { S.mode = 'flash'; if (S.kind === 'water') S.kind = 'countries'; Q = null; closeInfo(); buildTabs(); };
+
+
+// ---------- color schemes (A Dictionary of Color Combinations) ----------
+const PAL = {"c":[["Hermosa Pink","#f9c1ce"],["Corinthian Pink","#f8b6ba"],["Cameo Pink","#e0b3b6"],["Fawn","#d1b0a7"],["Light Brown Drab","#b59392"],["Coral Red","#f58e84"],["Fresh Color","#f6917e"],["Grenadine Pink","#f48067"],["Eosine Pink","#f37f94"],["Spinel Red","#f27291"],["Old Rose","#d46d7a"],["Eugenia Red | A","#e2625e"],["Eugenia Red | B","#da525d"],["Raw Sienna","#bb7125"],["Vinaceous Tawny","#c56127"],["Jasper Red","#eb5324"],["Spectrum Red","#e31f26"],["Red Orange","#dd4027"],["Etruscan Red","#c55347"],["Burnt Sienna","#ae5224"],["Ochre Red","#ab544d"],["Scarlet","#cb2f43"],["Carmine","#cc1236"],["Indian Lake","#c53c69"],["Rosolanc Purple","#b73f74"],["Pomegranite Purple","#b71f57"],["Hydrangea Red","#a94151"],["Brick Red","#a84222"],["Carmine Red","#a62c37"],["Pompeian Red","#ab2439"],["Red","#a72144"],["Brown","#7c4226"],["Hay's Russet","#793327"],["Vandyke Red","#82241f"],["Pansy Purple","#7d133a"],["Pale Burnt Lake","#802626"],["Violet Red","#642d5e"],["Vistoris Lake","#6d4145"],["Sulpher Yellow","#f5ecc2"],["Pale Lemon Yellow","#ffefae"],["Naples Yellow","#fbe6a0"],["Ivory Buff","#ebd3a2"],["Seashell Pink","#fdd4bd"],["Light Pinkish Cinnamon","#fcc79b"],["Pinkish Cinnamon","#eeb480"],["Cinnamon Buff","#fdc57e"],["Cream Yellow","#fdbf68"],["Golden Yellow","#f3a257"],["Vinaceous Cinnamon","#eea78c"],["Ochraceous Salmon","#d8a37b"],["Isabella Color","#c5a56e"],["Maple","#c59f6b"],["Olive Buff","#c1c494"],["Ecru","#c2ae93"],["Yellow","#fff200"],["Lemon Yellow","#f8ed43"],["Apricot Yellow","#ffdd00"],["Pyrite Yellow","#cab356"],["Olive Ocher","#d6b43e"],["Yellow Ocher","#e2b540"],["Orange Yellow","#fcb315"],["Yellow Orange","#f99d1b"],["Apricot Orange","#f68c50"],["Orange","#f37420"],["Peach Red","#f15a30"],["English Red","#d96629"],["Cinnamon Rufous","#c27544"],["Orange Rufous","#c16b27"],["Sulphine Yellow","#c19f2c"],["Khaki","#bc892b"],["Citron Yellow","#b2b73e"],["Citrine","#b09f36"],["Buffy Citrine","#96874d"],["Dark Citrine","#8b835b"],["Light Grayish Olive","#848061"],["Krongbergs Green","#84875e"],["Olive","#837e31"],["Orange Citrine","#986f2d"],["Sudan Brown","#a36752"],["Olive Green","#6b7140"],["Light Brownish Olive","#806e4b"],["Deep Grayish Olive","#635a3a"],["Pale Raw Umber","#71502f"],["Sepia","#644b1e"],["Madder Brown","#762c19"],["Mars Brown Tobacco","#653514"],["Vandyke Brown","#4b3317"],["Turquoise Green","#b5decc"],["Glaucous Green","#b4cdc2"],["Dark Greenish Glaucous","#b7c2a9"],["Yellow Green","#afd472"],["Light Green Yellow","#c7d14f"],["Night Green","#87c540"],["Olive Yellow","#a6a159"],["Artemesia Green","#709390"],["Andover Green","#6d7e77"],["Rainette Green","#8fa071"],["Chromium Green","#719470"],["Pistachio Green","#648f7b"],["Sea Green","#00b49b"],["Benzol Green","#00978d"],["Light Porcelain Green","#00908a"],["Green","#489b6e"],["Dull Viridian Green","#009465"],["Oil Green","#819238"],["Diamine Green","#1a7444"],["Cossack Green","#437742"],["Lincoln Green","#555832"],["Blackish Olive","#42533e"],["Deep Slate Olive","#253122"],["Nile Blue","#bce4e5"],["Pale King's Blue","#a7d4e4"],["Light Glaucous Blue","#a5c8d1"],["Salvia Blue","#97acc8"],["Cobalt Green","#96d1aa"],["Calamine BLue","#78cdd0"],["Venice Green","#62c6bf"],["Cerulian Blue","#0093a5"],["Peacock Blue","#00939b"],["Green Blue","#099197"],["Olympic Blue","#5a82b3"],["Blue","#006eb8"],["Antwarp Blue","#007190"],["Helvetia Blue","#005b8d"],["Dark Medici Blue","#547076"],["Dusky Green","#004f46"],["Deep Lyons Blue","#1c4286"],["Violet Blue","#40456a"],["Vandar Poel's Blue","#064f6e"],["Dark Tyrian Blue","#12354e"],["Dull Violet Black","#1e0e3f"],["Deep Indigo","#051230"],["Deep Slate Green","#112f2c"],["Grayish Lavender - A","#b5b1d8"],["Grayish Lavender - B","#c0a9b3"],["Laelia Pink","#ca92a8"],["Lilac","#b984af"],["Eupatorium Purple","#bf5892"],["Light Mauve","#9a72aa"],["Aconite Violet","#a36aa5"],["Dull Blue Violet","#80719e"],["Dark Soft Violet","#66629c"],["Blue Violet","#6450a1"],["Purple Drab","#84565b"],["Deep Violet / Plumbeous","#70727c"],["Veronia Purple","#8c4c62"],["Dark Slate Purple","#704357"],["Taupe Brown","#7a4456"],["Violet Carmine","#713b4c"],["Violet","#4f4086"],["Red Violet","#59256a"],["Cotinga Purple","#501345"],["Dusky Madder Violet","#4e1d4c"],["White","#ffffff"],["Neutral Gray","#b6bfc1"],["Mineral Gray","#a2b0ad"],["Warm Gray","#a1a39a"],["Slate Color","#34454c"],["Black","#111314"]],"p":[[65,117],[61,129],[13,39],[50,150],[106,128],[7,131],[63,88],[66,133],[36,140],[66,73],[41,155],[50,119],[13,145],[9,40],[100,133],[33,111],[12,99],[3,152],[85,92],[115,135],[7,99],[54,126],[45,138],[83,145],[18,110],[47,82],[1,157],[84,131],[75,113],[29,155],[17,39],[49,92],[13,157],[8,154],[4,28],[68,87],[27,150],[105,126],[22,123],[14,70],[73,115],[59,149],[1,139],[101,120],[42,55],[63,158],[18,134],[24,123],[111,121],[41,152],[28,121],[38,158],[61,152],[100,112],[10,153],[134,149],[147,157],[32,99],[8,71],[39,129],[91,151],[54,158],[37,117],[139,141],[68,115],[58,79],[120,129],[4,54],[156,158],[13,107],[29,49],[38,111],[82,96],[87,119],[111,127],[39,156],[12,128],[44,116],[84,119],[38,138],[47,156],[32,152],[52,127],[42,132],[14,122],[13,99],[1,70],[42,121],[61,127],[8,139],[37,67],[5,100],[71,112],[41,125],[32,130],[59,76],[1,18],[84,127],[39,117],[72,140],[2,126],[41,67],[66,152],[28,38],[2,97],[122,130],[56,74],[8,27],[39,108],[31,86],[39,90],[7,158],[42,86],[60,122],[40,64],[2,142],[22,158],[59,86],[112,129],[2,29],[31,49,107],[22,46,100],[5,55,147],[35,59,93],[3,117,127],[41,59,126],[45,98,141],[1,116,138],[56,69,113],[13,28,149],[13,65,118],[38,47,71],[33,71,99],[8,138,150],[38,106,113],[21,103,150],[18,45,98],[47,55,116],[113,131,154],[47,122,157],[63,90,129],[26,68,113],[121,136,156],[24,63,158],[31,70,130],[69,81,105],[9,33,87],[58,60,117],[58,63,132],[42,70,88],[38,61,128],[18,32,112],[8,60,70],[22,54,121],[15,100,131],[58,114,149],[34,58,120],[55,66,92],[69,115,133],[68,82,124],[31,44,123],[10,96,136],[56,87,122],[17,60,149],[2,9,37],[7,40,132],[53,111,128],[55,128,145],[1,39,156],[24,60,150],[35,61,88],[66,122,150],[55,84,87],[1,134,147],[44,52,142],[0,42,115],[35,72,133],[41,112,119],[17,47,126],[45,138,154],[28,149,151],[13,86,131],[144,145,150],[9,41,74],[4,18,39],[32,49,121],[123,134,139],[96,113,114],[55,109,116],[41,65,158],[4,59,121],[46,86,144],[7,40,101],[15,42,120],[9,39,154],[70,111,142],[8,141,154],[19,56,102],[20,80,126],[28,52,97],[7,76,114],[87,114,157],[39,48,107],[24,66,112],[35,48,149],[1,47,66],[78,88,158],[38,119,122],[41,61,113],[45,55,107],[62,93,131],[29,77,113],[48,56,111],[41,78,149],[46,121,137],[15,102,158],[35,49,105],[123,133,144],[15,97,125],[25,49,139],[28,154,158],[59,61,67],[4,49,87],[9,124,147],[22,125,146],[37,46,149],[0,112,117],[28,39,154],[47,109,154],[7,87,114],[2,32,120],[22,44,131],[28,72,127],[45,82,111],[41,61,134],[69,126,143],[28,84,113],[49,151,156],[4,57,88],[6,54,117],[17,39,50,124],[8,19,105,158],[13,41,79,157],[4,14,95,122],[28,104,129,157],[1,27,38,45],[13,56,100,126],[8,69,133,146],[32,53,58,124],[57,64,99,110],[30,54,105,157],[12,13,68,119],[55,62,151,157],[1,38,76,135],[13,57,115,158],[48,63,103,158],[16,60,121,139],[35,44,76,122],[55,119,123,156],[10,48,88,99],[30,39,115,156],[12,41,71,106],[19,44,87,157],[1,17,89,117],[10,56,93,130],[16,41,96,100],[46,61,100,121],[4,13,109,110],[13,35,139,158],[12,38,79,106],[25,114,119,132],[39,63,87,113],[0,34,78,154],[64,73,120,138],[18,53,84,147],[8,42,90,158],[9,24,76,130],[46,58,106,125],[13,48,53,129],[12,107,135,147],[39,100,114,122],[12,51,114,136],[20,35,97,116],[11,56,99,125],[4,19,64,87],[19,60,118,127],[8,57,111,115],[61,83,147,158],[55,91,127,130],[37,39,107,114],[91,99,114,115],[39,44,50,53],[13,87,94,102],[38,46,106,113],[46,54,121,130],[38,49,82,157],[19,61,79,127],[13,55,64,158],[23,48,104,122],[7,46,87,115],[16,41,96,139],[46,53,110,122],[40,64,109,154],[32,46,73,100],[44,56,70,87],[55,100,103,110],[22,133,139,151],[3,21,65,114],[47,62,127,128],[38,44,76,109],[29,46,89,91],[19,61,94,123],[22,54,105,158],[8,32,126,152],[7,38,47,137],[33,103,149,150],[43,53,55,87],[80,108,125,132],[13,56,61,106],[5,38,104,112],[4,38,109,113],[16,27,137,142],[45,70,84,158],[29,120,139,154],[12,40,59,132],[38,64,90,92],[8,13,53,134],[27,62,86,101],[46,134,151,157],[52,110,113,119],[23,130,138,149],[5,21,109,125],[19,55,114,121],[42,76,90,122],[33,61,149,157],[8,32,39,108],[37,135,148,158],[28,60,125,134],[49,65,112,127],[64,99,154,158],[7,106,109,112],[1,46,77,109],[19,41,81,128],[45,126,139,158],[32,110,116,142],[24,87,91,95],[93,99,123,136],[52,106,109,151]]};
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mixC = (a, b, t) => rgbHex(hexRGB(a).map((v, i) => v + (hexRGB(b)[i] - v) * t));
+const lumC = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const chromaC = h => { const c = hexRGB(h); return Math.max(...c) - Math.min(...c); };
+const ctr = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const onC = h => ctr(lumC(h), 1) >= ctr(lumC(h), lumC('#1f2430')) ? '#ffffff' : '#1f2430';
+const forLight = h => { let x = h; for (let i = 0; i < 12 && lumC(x) > 0.42; i++) x = mixC(x, '#000000', 0.1); return x; };
+const forDark = h => { let x = h; for (let i = 0; i < 12 && lumC(x) < 0.1; i++) x = mixC(x, '#ffffff', 0.12); return x; };
+function paletteRoles(cols) {
+  const rest = cols.slice();
+  const take = f => rest.splice(rest.indexOf(f(rest)), 1)[0];
+  const blue = take(r => r.reduce((a, b) => lumC(b) < lumC(a) ? b : a));
+  const pink = take(r => r.reduce((a, b) => chromaC(b) > chromaC(a) ? b : a));
+  let citron, orange;
+  if (rest.length >= 2) { citron = take(r => r.reduce((a, b) => chromaC(b) < chromaC(a) ? b : a)); orange = rest[0]; }
+  else if (rest.length === 1) { citron = rest[0]; orange = mixC(pink, blue, 0.5); }
+  else { citron = mixC(blue, '#8a8a8a', 0.3); orange = mixC(pink, blue, 0.5); }
+  return { pink, citron, blue, orange };
+}
+let palIdx = null;
+function applyPalette(idx, keep = true) {
+  const st = document.documentElement.style;
+  const names = ['pink', 'citron', 'blue', 'orange', 'on-pink', 'on-citron', 'on-blue', 'on-orange', 'hdr', 'reg', 'learned', 'river', 'tabbg'];
+  if (idx == null) { names.forEach(n => st.removeProperty('--' + n)); palIdx = null; }
+  else {
+    const r = paletteRoles(PAL.p[idx].map(i => PAL.c[i][1]));
+    const regL = mixC(forLight(r.citron), '#ebe9e2', 0.55), regD = mixC(forDark(r.citron), '#2e3138', 0.5);
+    // keep highlights (selected, hover, filled in) easy to tell apart from the region colour
+    const sep = (x, reg, toward) => { for (let i = 0; i < 10 && ctr(lumC(x), lumC(reg)) < 1.8; i++) x = mixC(x, toward, 0.12); return x; };
+    for (const k of ['pink', 'citron', 'blue', 'orange']) {
+      let L = k === 'blue' ? r[k] : forLight(r[k]), D = k === 'blue' ? r[k] : forDark(r[k]);
+      if (k === 'pink' || k === 'orange') { L = sep(L, regL, '#000000'); D = sep(D, regD, '#ffffff'); }
+      st.setProperty('--' + k, `light-dark(${L},${D})`);
+      st.setProperty('--on-' + k, `light-dark(${onC(L)},${onC(D)})`);
+    }
+    st.setProperty('--hdr', mixC(r.blue, '#10141c', 0.7));
+    st.setProperty('--learned', `light-dark(${forLight(r.citron)},${forDark(r.citron)})`);
+    st.setProperty('--reg', `light-dark(${regL},${regD})`);
+    st.setProperty('--river', `light-dark(${forLight(r.blue)},${forDark(r.blue)})`);
+    st.setProperty('--tabbg', onC(r.blue) === '#ffffff' ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.1)');
+    palIdx = idx;
+  }
+  if (keep) try { idx == null ? localStorage.removeItem('wmt-palette') : localStorage.setItem('wmt-palette', String(idx)); } catch (e) {}
+  const cur = idx == null ? ['#f15a30', '#8b835b', '#5a82b3', '#9a72aa'] : PAL.p[idx].map(i => PAL.c[i][1]);
+  $('palswt').innerHTML = cur.map(c => `<i style="background:${c}"></i>`).join('');
+  document.querySelectorAll('#palg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.p === 'd' ? null : +b.dataset.p) === palIdx)));
+}
+let palN = 0;
+function renderPalettes() {
+  $('palf').innerHTML = [[0, 'All 348'], [2, '2 colors'], [3, '3 colors'], [4, '4 colors']].map(([n, l]) => `<button data-n="${n}" aria-pressed="${n === palN}">${l}</button>`).join('') + '<button class="x" id="palx" aria-label="Close">×</button>';
+  const def = `<button data-p="d" aria-pressed="${palIdx == null}" aria-label="Original site colors: Peach Red, Dark Citrine, Olympic Blue, Light Mauve"><span class="st">${['#f15a30', '#8b835b', '#5a82b3', '#9a72aa'].map(c => `<i style="background:${c}"></i>`).join('')}</span>Original (#274)</button>`;
+  $('palg').innerHTML = def + PAL.p.map((p, i) => palN && p.length !== palN ? '' : `<button data-p="${i}" aria-pressed="${palIdx === i}" title="${p.map(j => PAL.c[j][0]).join(', ')}" aria-label="Combination ${i + 1}: ${p.map(j => PAL.c[j][0]).join(', ')}"><span class="st">${p.map(j => `<i style="background:${PAL.c[j][1]}"></i>`).join('')}</span>#${i + 1}</button>`).join('');
+  $('palx').onclick = () => $('paldlg').close();
+}
+$('palf').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { palN = +b.dataset.n; renderPalettes(); } });
+$('palg').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) applyPalette(b.dataset.p === 'd' ? null : +b.dataset.p); });
+$('palbtn').onclick = () => { renderPalettes(); $('paldlg').showModal(); };
+$('paldlg').addEventListener('click', e => { if (e.target === $('paldlg')) $('paldlg').close(); });
+try { const v = localStorage.getItem('wmt-palette'); applyPalette(v != null && PAL.p[+v] ? +v : null, false); } catch (e) { applyPalette(null, false); }
+
+
+// ---------- globe (World tab) and Extreme mode ----------
+let grot = [-10, -25], gk = 1, gbase = 300, gLast = { x: 0, y: 0 }, gRAF = 0, X = null;
+const gName = id => id.startsWith('s:') ? ST[id.slice(2)]?.name : id.startsWith('w:') ? waterFeats.find(f => f.id === id.slice(2))?.properties.name : C[id]?.name;
+const gFeat = id => id.startsWith('s:') ? stFeats().find(f => f.id === id.slice(2)) : id.startsWith('w:') ? waterFeats.find(f => f.id === id.slice(2)) : countryFeats.find(f => f.id === id);
+let _stFeats = null; const stFeats = () => (_stFeats ||= topojson.feature(usmap, usmap.objects.states).features);
+const SMALLST = ['RI', 'DE', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT'];
+function drawGlobe(W, H, pad, top) {
+  gbase = Math.max(80, Math.min(W - 2 * pad - 60, H - top - pad) / 2);
+  proj = d3.geoOrthographic().rotate(grot).scale(gbase * gk).translate([(W - 50) / 2, top + (H - top - pad) / 2]).clipAngle(90);
+  path = d3.geoPath(proj);
+  const cls = f => f.properties.type === 'Rivers' ? 'line' : f.properties.type === 'Lakes' ? 'lake' : 'poly';
+  gRoot.append('path').datum({ type: 'Sphere' }).attr('class', 'gp').attr('fill', 'var(--sea)');
+  gRoot.append('path').datum(d3.geoGraticule10()).attr('class', 'gp grat');
+  gRoot.append('g').selectAll('path').data(waterFeats.filter(f => cls(f) === 'poly')).join('path')
+    .attr('class', f => 'gp gi w poly').attr('data-id', f => 'w:' + f.id).attr('data-wt', f => f.properties.type);
+  gRoot.append('g').selectAll('path').data(countryFeats).join('path')
+    .attr('class', d => 'gp gi c' + (C[d.id]?.dot ? ' tiny' : '')).attr('data-id', d => d.id).attr('data-layer', 'c');
+  gRoot.append('g').selectAll('path').data(stFeats()).join('path')
+    .attr('class', d => 'gp gi st').attr('data-id', d => 's:' + d.id).attr('data-layer', 's');
+  const rest = waterFeats.filter(f => cls(f) !== 'poly');
+  gRoot.append('g').selectAll('path').data(rest).join('path')
+    .attr('class', f => `gp gi w ${cls(f)}`).attr('data-id', f => 'w:' + f.id).attr('data-wt', f => f.properties.type);
+  gRoot.append('g').selectAll('path').data(rest).join('path')
+    .attr('class', f => 'gp gi hit' + (cls(f) === 'lake' ? ' lakehit' : '')).attr('data-id', f => 'w:' + f.id).attr('data-wt', f => f.properties.type);
+  const dots = Object.values(C).filter(c => c.dot).map(c => ({ id: c.id, ll: [c.latlng[1], c.latlng[0]], layer: 'c' }))
+    .concat(stFeats().filter(f => SMALLST.includes(f.id)).map(f => ({ id: 's:' + f.id, ll: d3.geoCentroid(f), layer: 's' })));
+  for (const d of dots) { if (d.layer === 'c') { const f = countryFeats.find(f => f.id === d.id); if (f && d3.geoArea(f) > 0) d.ll = d3.geoCentroid(f); } }
+  gRoot.append('g').selectAll('circle').data(dots).join('circle').attr('class', 'gi dot').attr('data-id', d => d.id).attr('data-layer', d => d.layer).attr('r', 6);
+  gBind();
+  globeRedraw(); setLayer();
+}
+function globeRedraw() {
+  if (S.kind !== 'globe' || !gRoot) return;
+  proj.rotate(grot).scale(gbase * gk);
+  gRoot.selectAll('path.gp').attr('d', path);
+  const c = [-grot[0], -grot[1]];
+  gRoot.selectAll('circle.dot').each(function (d) {
+    const vis = d3.geoDistance(d.ll, c) < Math.PI / 2 - 0.02, p = proj(d.ll);
+    this.setAttribute('cx', p[0]); this.setAttribute('cy', p[1]); this.style.display = vis ? '' : 'none';
+    this.setAttribute('r', Math.max(4, Math.min(9, 4 + gk)));
+  });
+}
+const gSched = () => { if (!gRAF) gRAF = requestAnimationFrame(() => { gRAF = 0; globeRedraw(); }); };
+function globeZoom(e) {
+  const t = e.transform, se = e.sourceEvent;
+  if (se && /move/.test(se.type)) {
+    const R = gbase * gk, f = 180 / Math.PI / R;
+    grot = [grot[0] + (t.x - gLast.x) * f, Math.max(-90, Math.min(90, grot[1] - (t.y - gLast.y) * f))];
+  }
+  gLast = { x: t.x, y: t.y }; gk = t.k; gSched();
+}
+function rotateTo(id) {
+  const f = gFeat(id), c = !id.includes(':') && C[id]?.dot ? [C[id].latlng[1], C[id].latlng[0]] : f ? d3.geoCentroid(f) : null;
+  if (!c) return;
+  const i = d3.interpolate(grot, [-c[0], -c[1]]);
+  d3.select('#map').transition('rot').duration(900).tween('rot', () => t => { grot = i(t); globeRedraw(); });
+}
+// which layer can be clicked: countries in Explore; in Extreme, whatever the question asks for
+function setLayer() {
+  if (S.kind !== 'globe' || !gRoot) return;
+  const q = X && S.mode === 'extreme' ? X.list[X.i] : null;
+  const want = !q ? 'c' : q.kind;
+  gRoot.selectAll('.gi').each(function () {
+    const L = this.dataset.layer, wt = this.dataset.wt;
+    const on = wt ? (want === 'w' && q && q.wt === wt) : L === want;
+    this.classList.toggle('on', on);
+    if (this.classList.contains('st')) this.classList.toggle('stoff', want !== 's');
+  });
+  gRoot.selectAll('.gi.w.poly').classed('quiet', !(q && q.kind === 'w'));
+}
+function gBind() {
+  const tip = $('tip');
+  gRoot.selectAll('.gi')
+    .on('mousemove', function (e) {
+      if (!this.classList.contains('on') || S.mode === 'extreme') { tip.style.display = 'none'; return; }
+      const r = $('mapbox').getBoundingClientRect();
+      const hv = hlValue(this.dataset.id); tip.textContent = gName(this.dataset.id) + (hv ? ' · ' + hv : ''); tip.style.display = 'block';
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+    })
+    .on('mouseleave', () => { tip.style.display = 'none'; })
+    .on('click', function (e) { tip.style.display = 'none'; if (e.detail > 1 || !this.classList.contains('on')) return; onPick(this.dataset.id); });
+}
+// ---------- Extreme: every quiz at once ----------
+function xPool() {
+  const pool = [];
+  for (const c of Object.values(C)) {
+    pool.push({ kind: 'c', t: 'place', id: c.id });
+    if (c.capital.length) pool.push({ kind: 'c', t: 'capital', id: c.id });
+    if (!('flagOf' in c)) pool.push({ kind: 'c', t: 'flag', id: c.id });
+  }
+  for (const s of Object.values(ST)) for (const t of ['place', 'capital', 'flag']) pool.push({ kind: 's', t, id: 's:' + s.id });
+  for (const f of waterFeats) pool.push({ kind: 'w', t: 'place', id: 'w:' + f.id, wt: f.properties.type });
+  return pool;
+}
+const XLEN = [[25, '25'], [50, '50'], [100, '100'], [0, 'Everything']];
+let xLen = 50;
+function startExtreme() {
+  const pool = d3.shuffle(xPool());
+  X = { list: xLen ? pool.slice(0, xLen) : pool, i: 0, firstTry: 0, right: 0, wrong: 0, tries: 0, busy: false, msg: '', len: xLen };
+  loadFlags().then(() => { xNext(); });
+}
+function flagKeyURL(k) { const v = flags?.[k] || ''; if (furl[k]) return furl[k]; if (v.startsWith('data:')) { const [h, d] = v.split(','), bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return (furl[k] = URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(';')) }))); } return (furl[k] = URL.createObjectURL(new Blob([v], { type: 'image/svg+xml' }))); }
+const WT1 = { 'Oceans': 'ocean', 'Seas, gulfs and bays': 'sea, gulf or bay', 'Lakes': 'lake', 'Rivers': 'river' };
+function xNext() {
+  if (!X || S.mode !== 'extreme') return;
+  X.tries = 0; X.busy = false;
+  const p = $('prompt');
+  if (X.i >= X.list.length) {
+    const sc = X.firstTry / X.list.length, key = 'x:' + (X.len || 'all');
+    (P.best ||= {})[key] = Math.max(P.best[key] || 0, sc); save();
+    p.innerHTML = `<b>Extreme quiz complete!</b><span>${X.firstTry} of ${X.list.length} on the first try (${Math.round(100 * sc)}%)</span>`;
+    setLayer(); xCard(true); renderProgress(); return;
+  }
+  const q = X.list[X.i];
+  if (q.kind === 'w') p.innerHTML = `<span>Find the ${WT1[q.wt]}</span><b>${esc(gName(q.id))}</b>`;
+  else {
+    const what = q.kind === 's' ? 'US state' : 'country', sid = q.id.replace('s:', '');
+    if (q.t === 'place') p.innerHTML = `<span>Find the ${what}</span><b>${esc(gName(q.id))}</b>`;
+    else if (q.t === 'capital') p.innerHTML = `<span>Click the ${what} whose capital is</span><b>${esc(q.kind === 's' ? ST[sid].capital : C[sid].capital.join(' / '))}</b>`;
+    else p.innerHTML = `<span>Click the ${what} with this flag</span><img class="qflag" alt="Flag to identify" src="${flagKeyURL(q.kind === 's' ? q.id : q.id)}">`;
+  }
+  setLayer(); xCard();
+}
+function xAnswer(id) {
+  if (!X || X.busy || X.i >= X.list.length) return;
+  const q = X.list[X.i];
+  if (id === q.id) {
+    X.busy = true; X.right++; if (X.tries === 0) X.firstTry++;
+    flash(id, 'ok', 900); X.msg = X.tries === 0 ? `Yes, that's ${gName(id)}!` : `Got it: ${gName(id)}.`;
+    X.i++; xCard(); setTimeout(xNext, 700);
+  } else {
+    X.wrong++; X.tries++; flash(id, 'bad', 900);
+    if (X.tries >= 3) {
+      X.busy = true; X.msg = `That's ${gName(id)}. Here's ${gName(q.id)}.`;
+      rotateTo(q.id); setTimeout(() => flash(q.id, 'reveal', 1800), 600);
+      X.i++; xCard(); setTimeout(xNext, 2600);
+    } else { X.msg = `That's ${gName(id)}. Try again (${3 - X.tries} ${X.tries === 2 ? 'try' : 'tries'} left).`; xCard(); }
+  }
+}
+function xCard(done) {
+  const left = X.list.length - X.i, pct = X.right + X.wrong ? Math.round(100 * X.right / (X.right + X.wrong)) : 0;
+  $('quizcard').innerHTML = `<h2>Extreme quiz</h2>
+    <p class="note" style="margin:0 0 10px">Every quiz at once on the globe: countries, capitals, flags, US states and their capitals and flags, oceans, seas, lakes and rivers, all shuffled together. Drag to spin the globe.</p>
+    <div class="qt" role="group" aria-label="Round length">${XLEN.map(([n, l]) => `<button data-xl="${n}" aria-pressed="${xLen === n}">${l}</button>`).join('')}</div>
+    <div class="qs"><div><b>${X.firstTry}</b><span>first try</span></div><div><b>${left}</b><span>to go</span></div><div><b>${pct}%</b><span>accuracy</span></div></div>
+    <p class="msg" aria-live="polite">${esc(done ? 'Round over. Your best score for this length is saved.' : X.msg || '')}</p>
+    <div class="row2"><button class="btn" id="xnew">${done ? 'New round' : 'Restart'}</button>${done ? '' : '<button class="btn alt" id="xskip">Skip</button>'}</div>
+    <p class="note">"Everything" is all ${xPool().length} questions. Three misses spin the globe to the answer.</p>`;
+  $('quizcard').querySelectorAll('[data-xl]').forEach(b => b.onclick = () => { xLen = +b.dataset.xl; startExtreme(); });
+  $('xnew').onclick = () => startExtreme();
+  if ($('xskip')) $('xskip').onclick = () => { X.list.push(X.list.splice(X.i, 1)[0]); xNext(); };
+}
+function renderGlobeProgress() {
+  const pc = v => Math.floor(v * 100);
+  $('prog').innerHTML = `<div class="pg">${XLEN.map(([n, l]) => { const v = (P.best || {})['x:' + (n || 'all')] || 0; return `<div class="pgr"><span>${n ? l + ' questions' : 'Everything'}</span><div class="bar thin"><i style="width:${v * 100}%;background:var(--pink)"></i></div><span class="pct">${pc(v)}%</span></div>`; }).join('')}</div>`;
+  $('legend').innerHTML = '<span>Best first-try score for each round length</span>';
+}
+
+// ---------- guided tour ----------
+const STEPS = {
+  hello: { t: 'Welcome!', h: '<p>This tour shows you how to use the site. Click <b>Next</b> to go on, or <b>Back</b> to go back. You can also use the arrow keys.</p><p>Click <b>Close</b> or press Esc to stop at any time.</p>', go: () => tourReset() },
+  helloFull: { t: 'Welcome!', h: '<p>This tour shows you everything the site can do. Click <b>Next</b> to go on, or <b>Back</b> to go back. You can also use the arrow keys.</p><p>Click <b>Close</b> or press Esc to stop at any time.</p>', go: () => tourReset() },
+  kinds: { sel: '.seg[aria-label="What to learn"]', t: '1. Pick what to study', h: '<p>These buttons choose what is on the map:</p><ul><li><b>Countries &amp; territories</b>: every country and territory in the world</li><li><b>US states</b>: the 50 states</li><li><b>Bodies of water</b>: oceans, seas, lakes and rivers</li><li><b>Globe</b>: the whole world on a globe you can spin</li></ul>' },
+  modes: { sel: '.seg[aria-label="Mode"]', t: '2. Pick how to study', h: '<ul><li><b>Explore</b>: click on the map to read about each place.</li><li><b>Learn</b>: practice by dragging names onto the map.</li><li><b>Quiz</b>: test yourself on a blank map.</li><li><b>Flag cards</b>: flashcards for learning flags.</li></ul>' },
+  tabs: { sel: '#tabs', t: '3. Pick a region', h: '<p>These tabs choose which part of the world to work on, like Africa or Europe. The number shows how many places are in it.</p><p>The map, the quizzes and your progress all follow the region you pick.</p>' },
+  map: { sel: '#mapbox', t: 'Using the map', h: '<ul><li><b>Click</b> a place to see facts about it.</li><li><b>Drag</b> the map to move it.</li><li><b>Scroll</b> or <b>double-click</b> to zoom in. Hold Shift and double-click to zoom out.</li><li>The <b>+</b>, <b>−</b> and <b>⟲</b> buttons zoom in, zoom out and reset the map.</li><li>Very small places show as circles so they are easy to click.</li></ul>' },
+  info: { sel: '#info', t: 'Facts about a place', h: '<p>When you click a place, its facts appear here. You will see its flag, capital, population, leaders, type of government, the year it was founded, and much more.</p>', go: () => { hlOff(); if (S.sel !== 'FR') onPick('FR'); } },
+  more: { sel: '#wikibox', t: 'Read more about a place', h: '<p>Below the map you can read more about the place you clicked:</p><ul><li>a photo of the capital city and a short summary from Wikipedia</li><li><b>Culture</b>: national symbols, anthem, holidays, religions and World Heritage Sites</li><li><b>Historical figures</b>: famous people born there</li></ul>' },
+  highlight: { sel: '#hlbox', t: 'Color the map', h: '<p>Use the <b>Highlight</b> menu to color the map by a topic, like type of government, language, population or wealth.</p><p>Click a color in the key to show only those places. Point at a place to see its number.</p>', go: () => { closeInfo(); $('hlsel').value = 'gcat'; $('hlsel').onchange({ target: $('hlsel') }); } },
+  learn: { sel: '#learncard', t: 'Learn mode', h: '<p>Learn mode is for practice. Pick names, capitals, flags or leaders. Then drag each one from the list onto the right place on the map. You can also click a name, then click the place.</p><p>If you miss 3 times, the answer is filled in for you. Learn mode does not change your scores.</p>', go: () => { hlOff(); closeInfo(); $('m-learn').click(); } },
+  quiz: { sel: '#quizcard', t: 'Quiz mode', h: '<p>Quiz mode tests you on a blank map. First pick a quiz type: <b>names</b>, <b>capitals</b>, <b>flags</b> or <b>leaders</b>. Then click the place that matches each question.</p><p>You get 3 tries for each question. After that, the map shows you the answer.</p>', go: () => $('m-quiz').click() },
+  flash: { sel: '#mapbox', t: 'Flag cards', h: '<p>Flashcards help you learn flags, one continent at a time. Click a card to flip it and see the answer.</p><p>Then click <b>I know it</b> or <b>Still learning</b>. You can choose to study only the flags you are still learning.</p>', go: () => $('m-flash').click() },
+  prog: { sel: '#prog', t: 'Your progress', h: '<p>Each region has 3 bars: <b>names</b>, <b>capitals</b> and <b>flags</b>. Each bar shows your best quiz score. Only answers you get right on the first try count.</p><p>Fill all 3 bars to 100% to earn a <b>star</b> for that region. Then the bars start over so you can earn another star. Click a bar to start that quiz.</p>', go: () => { closeInfo(); if (S.mode === 'flash') $('m-explore').click(); } },
+  globe: { sel: '#mapbox', t: 'The globe', h: '<p>The <b>Globe</b> shows the whole world at once. Drag it to spin it, and scroll to zoom. Click a country to see its facts, just like on the flat map.</p>', go: () => $('k-globe').click() },
+  extreme: { sel: '#m-extreme', t: 'Extreme quiz', h: '<p>This is the hardest challenge. It mixes every kind of question on the site: countries, capitals, flags, US states and bodies of water.</p><p>Pick how many questions you want: 25, 50, 100 or all of them. Your best score is saved.</p>' },
+  colors: { sel: '#palbtn', t: 'Change the colors', h: '<p>Click <b>Colors</b> to pick a new color scheme for the whole site. There are 348 to choose from, and the site remembers your choice.</p>' },
+  bye: { sel: '#tutbtn', t: 'You are ready!', h: '<p>Click <b>Tutorial</b> any time to see a tour again. Have fun learning!</p>', go: () => tourReset() },
+};
+const TOURS = {
+  quick: ['hello', 'kinds', 'modes', 'tabs', 'map', 'learn', 'quiz', 'flash', 'prog', 'bye'],
+  full: ['helloFull', 'kinds', 'modes', 'tabs', 'map', 'info', 'more', 'highlight', 'learn', 'quiz', 'flash', 'prog', 'globe', 'extreme', 'colors', 'bye'],
+};
+let TOUR = [];
+const hlOff = () => { if ($('hlsel').value) { $('hlsel').value = ''; $('hlsel').onchange({ target: $('hlsel') }); } };
+let tourI = -1, tourEls = null;
+function tourReset() { if (S.kind !== 'countries') $('k-countries').click(); if (S.mode !== 'explore') $('m-explore').click(); }
+function tourClose() {
+  if (!tourEls) return; tourEls.forEach(e => e.remove()); tourEls = null; tourI = -1;
+  document.removeEventListener('keydown', tourKey); removeEventListener('resize', tourPlace); removeEventListener('scroll', tourPlace, true);
+  $('hlsel').value = ''; $('hlsel').onchange({ target: $('hlsel') }); tourReset(); $('tutbtn').focus();
+}
+function tourKey(e) { if (e.key === 'Escape') tourClose(); else if (e.key === 'ArrowRight') tourGo(tourI + 1); else if (e.key === 'ArrowLeft') tourGo(tourI - 1); }
+function tourPlace() {
+  if (!tourEls) return;
+  const [, spot, pop] = tourEls, st = TOUR[tourI], el = st.sel && document.querySelector(st.sel);
+  const vis = el && el.offsetParent !== null && !el.hidden;
+  if (!vis) { spot.style.cssText = 'left:50%;top:50%;width:0;height:0'; pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; pop.style.top = Math.max(12, (innerHeight - pop.offsetHeight) / 2) + 'px'; return; }
+  const r = el.getBoundingClientRect(), m = 6;
+  Object.assign(spot.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + 2 * m + 'px', height: r.height + 2 * m + 'px' });
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let top, left;
+  if (r.bottom + ph + 20 < innerHeight) top = r.bottom + 14;
+  else if (r.top - ph - 20 > 0) top = r.top - ph - 14;
+  else if (r.right + pw + 20 < innerWidth) { left = r.right + 14; top = Math.min(Math.max(12, r.top), innerHeight - ph - 12); }
+  else if (r.left - pw - 20 > 0) { left = r.left - pw - 14; top = Math.min(Math.max(12, r.top), innerHeight - ph - 12); }
+  else top = innerHeight - ph - 12;
+  if (left == null) left = Math.min(Math.max(12, r.left + r.width / 2 - pw / 2), innerWidth - pw - 12);
+  pop.style.left = left + 'px'; pop.style.top = Math.max(12, top) + 'px';
+}
+function tourGo(i) {
+  if (i < 0 || i >= TOUR.length) { if (i >= TOUR.length) tourClose(); return; }
+  tourI = i; const st = TOUR[i];
+  try { st.go && st.go(); } catch (e) { }
+  const pop = tourEls[2];
+  pop.innerHTML = `<h3>${st.t}</h3>${st.h}<div class="tnav"><span class="n">${i + 1} of ${TOUR.length}</span><button class="btn alt" data-t="x">Close</button>${i ? '<button class="btn alt" data-t="b">Back</button>' : ''}<button class="btn" data-t="n">${i === TOUR.length - 1 ? 'Done' : 'Next'}</button></div>`;
+  pop.querySelector('[data-t=x]').onclick = tourClose;
+  pop.querySelector('[data-t=n]').onclick = () => tourGo(i + 1);
+  pop.querySelector('[data-t=b]')?.addEventListener('click', () => tourGo(i - 1));
+  setTimeout(() => {
+    const el = st.sel && document.querySelector(st.sel);
+    if (el && el.offsetParent !== null) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: r.height > innerHeight * .6 ? 'start' : 'center' }); }
+    tourPlace(); pop.querySelector('[data-t=n]').focus({ preventScroll: true });
+  }, 60);
+}
+function tourMenu() {
+  if (tourEls) return;
+  const d = $('tourdlg');
+  d.showModal();
+}
+function tourStart(which) {
+  if (tourEls) return;
+  TOUR = TOURS[which].map(k => STEPS[k]);
+  const block = document.createElement('div'); block.className = 'tour-block';
+  const spot = document.createElement('div'); spot.className = 'tour-spot';
+  const pop = document.createElement('div'); pop.className = 'tour-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Tutorial');
+  document.body.append(block, spot, pop); tourEls = [block, spot, pop];
+  document.addEventListener('keydown', tourKey); addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, true);
+  tourGo(0);
+}
+$('tutbtn').onclick = tourMenu;
+$('tourdlg').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) { if (e.target === $('tourdlg')) $('tourdlg').close(); return; } $('tourdlg').close(); if (b.dataset.tour !== 'x') tourStart(b.dataset.tour); });
+
+// ---------- flag flashcards ----------
+let F = null; const furl = {};
+function flagURL(id) {
+  const k = fkey(id), v = flags[k] || '';
+  if (furl[k]) return furl[k];
+  if (v.startsWith('data:')) { const [h, d] = v.split(','), bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return (furl[k] = URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(';')) }))); }
+  return (furl[k] = URL.createObjectURL(new Blob([v], { type: 'image/svg+xml' })));
+}
+function startFlash(onlyLearning) {
+  let ids = members(current()).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  if (onlyLearning) { const left = ids.filter(id => !got(fcKey(), id)?.l); if (left.length) ids = left; }
+  F = { list: ids, i: 0, flip: false, only: !!onlyLearning };
+  $('flash').innerHTML = '<p class="note">Loading flags…</p>';
+  loadFlags().then(renderFlash).catch(() => { $('flash').innerHTML = '<p class="note">Could not load the flags. Try reloading.</p>'; });
+}
+function renderFlash() {
+  if (!F || S.mode !== 'flash') return;
+  const id = F.list[F.i], st = S.kind === 'states', c = st ? { name: ST[id].name, capital: [ST[id].capital], region: ST[id].region + ' region' } : C[id], known = F.list.filter(x => got(fcKey(), x)?.l).length, isK = !!got(fcKey(), id)?.l;
+  $('flash').innerHTML = `<div class="fc-top"><span>${esc(current())}: card ${F.i + 1} of ${F.list.length}${F.only ? ' (still learning)' : ''}</span><span>${known} known</span></div>
+    <button class="fcard${F.flip ? ' flip' : ''}" id="fcard" aria-label="${F.flip ? esc(c.name) + '. Click to show the flag only' : 'Flag card. Click to reveal the ' + (st ? 'state' : 'country')}">
+      <span class="face front"><img src="${flagURL(id)}" alt=""><em>Click or press space to flip</em></span>
+      <span class="face back"><img src="${flagURL(id)}" alt=""><b>${esc(c.name)}</b><span>Capital: ${esc(c.capital.join(', ') || 'none')}</span><span>${esc(c.subregion || c.region)}</span>${isK ? '<i>Known</i>' : ''}</span>
+    </button>
+    <div class="fc-ctl">
+      <button class="btn alt" id="fprev" aria-label="Previous card">‹</button>
+      <button class="btn alt" id="flearn">Still learning</button>
+      <button class="btn" id="fknow">I know it</button>
+      <button class="btn alt" id="fnext" aria-label="Next card">›</button>
+    </div>
+    <div class="fc-ctl small"><button class="btn alt" id="fshuf">Shuffle</button><button class="btn alt" id="fonly">Only ones I'm still learning</button><button class="btn alt" id="fall">All flags</button></div>`;
+  $('fcard').onclick = () => { F.flip = !F.flip; renderFlash(); $('fcard').focus(); };
+  $('fprev').onclick = () => go(-1);
+  $('fnext').onclick = () => go(1);
+  $('fknow').onclick = () => mark(1);
+  $('flearn').onclick = () => mark(0);
+  $('fshuf').onclick = () => { F.list = d3.shuffle(F.list.slice()); F.i = 0; F.flip = false; renderFlash(); };
+  $('fonly').onclick = () => startFlash(true);
+  $('fall').onclick = () => startFlash(false);
+}
+function go(d) { F.i = (F.i + d + F.list.length) % F.list.length; F.flip = false; renderFlash(); }
+function mark(v) { const r = rec(fcKey(), F.list[F.i]); r.l = v; r.s = 1; save(); renderProgress(); go(1); }
+addEventListener('keydown', e => {
+  if (S.mode !== 'flash' || !F || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === ' ' && e.target.id !== 'fcard' && e.target.tagName !== 'BUTTON') { e.preventDefault(); F.flip = !F.flip; renderFlash(); }
+  else if (e.key === ' ' && e.target.id === 'fcard') { /* button click handles it */ }
+});
+$('prog').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.t) { S.cur[S.kind] = b.dataset.g; S.qtype = b.dataset.t; if (b.dataset.c) S.wcont = b.dataset.c; else if (S.kind === 'water') S.wcont = 'All'; S.mode = 'quiz'; closeInfo(); buildTabs(); return; } if (b) $('tabs').querySelector(`[data-g="${CSS.escape(b.dataset.g)}"]`)?.click(); });
+
+// ---------- drawing ----------
+let path, proj;
+function draw() {
+  if (!gRoot) return;
+  const box = $('mapbox'), W = box.clientWidth, H = box.clientHeight;
+  d3.select('#map').attr('viewBox', `0 0 ${W} ${H}`);
+  gRoot.selectAll('*').remove();
+  d3.select('#map').call(zoomer.transform, d3.zoomIdentity); k = 1;
+  const pad = 20, top = S.mode === 'extreme' ? 150 : S.mode === 'quiz' ? (qt() === 'flag' ? 150 : 80) : pad;
+  if (S.kind === 'globe') { drawGlobe(W, H, pad, top); paint(); return; }
+  if (S.kind === 'states') {
+    proj = d3.geoAlbersUsa().fitExtent([[pad, top], [W - pad - 50, H - pad]], topojson.feature(usmap, usmap.objects.nation));
+  } else if (S.kind === 'countries') {
+    const [lon, lat, pts] = REGIONS[S.cur.countries];
+    proj = d3.geoAzimuthalEqualArea().rotate([-lon, -lat]).clipAngle(110)
+      .fitExtent([[pad, top], [W - pad - 50, H - pad]], { type: 'MultiPoint', coordinates: pts });
+  } else {
+    const sel = wcont() !== 'All' ? waterFeats.filter(f => f.properties.type === S.cur.water && f.properties.cont === wcont()) : null;
+    proj = d3.geoNaturalEarth1().rotate([-10, 0]).fitExtent([[pad + 30, top + 30], [W - pad - 80, H - pad - 30]], sel?.length ? { type: 'FeatureCollection', features: sel } : { type: 'Sphere' });
+  }
+  path = d3.geoPath(proj);
+  if (S.kind !== 'states') gRoot.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', 'var(--sea)');
+  if (S.kind === 'countries') drawCountries(); else if (S.kind === 'states') drawStates(); else drawWater();
+  paint();
+}
+function drawCountries() {
+  const inReg = id => C[id]?.region === S.cur.countries;
+  gRoot.append('g').selectAll('path').data(countryFeats).join('path')
+    .attr('class', d => 'c' + (inReg(d.id) ? ' on' : '') + (C[d.id]?.dot ? ' tiny' : ''))
+    .attr('data-id', d => d.id).attr('d', path);
+  const dots = Object.values(C).filter(c => c.dot && c.region === S.cur.countries).map(c => {
+    const f = countryFeats.find(f => f.id === c.id);
+    let p = f ? path.centroid(f) : null;
+    if (!p || isNaN(p[0]) || f && path.area(f) > 400) p = proj([c.latlng[1], c.latlng[0]]);
+    return p && { id: c.id, x: p[0], y: p[1] };
+  }).filter(Boolean);
+  gRoot.append('g').selectAll('circle').data(dots).join('circle')
+    .attr('class', 'dot on').attr('data-id', d => d.id).attr('cx', d => d.x).attr('cy', d => d.y).attr('r', dotR());
+  bindItems('path.c.on,circle.dot.on', d => d.id);
+  addLabels();
+}
+function drawStates() {
+  const feats = topojson.feature(usmap, usmap.objects.states).features;
+  gRoot.append('g').selectAll('path').data(feats).join('path')
+    .attr('class', d => 'c' + (inSt(d.id, S.cur.states) ? ' on' : '') + (['RI', 'DE', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT'].includes(d.id) ? ' tiny' : ''))
+    .attr('data-id', d => d.id).attr('d', path);
+  const small = ['RI', 'DE', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT', 'DC'];
+  const dots = feats.filter(f => small.includes(f.id) && inSt(f.id, S.cur.states)).map(f => { const p = path.centroid(f); return { id: f.id, x: p[0], y: p[1] }; });
+  gRoot.append('g').selectAll('circle').data(dots).join('circle')
+    .attr('class', 'dot on').attr('data-id', d => d.id).attr('cx', d => d.x).attr('cy', d => d.y).attr('r', dotR());
+  bindItems('path.c.on,circle.dot.on', d => d.id);
+  addLabels();
+}
+function drawWater() {
+  const cls = f => f.properties.type === 'Rivers' ? 'line' : f.properties.type === 'Lakes' ? 'lake' : 'poly';
+  const on = f => f.properties.type === S.cur.water && (wcont() === 'All' || f.properties.cont === wcont());
+  const polys = waterFeats.filter(f => cls(f) === 'poly');
+  gRoot.append('g').selectAll('path').data(polys).join('path')
+    .attr('class', f => 'w poly' + (on(f) ? ' on' : '')).attr('data-id', f => f.id).attr('d', path);
+  gRoot.append('path').datum(landFeat).attr('class', 'landw').attr('d', path);
+  gRoot.append('path').datum(topojson.mesh(world, world.objects.countries, (a, b) => a !== b)).attr('d', path)
+    .attr('fill', 'none').attr('stroke', 'var(--landline)').attr('stroke-width', .5).attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+  const rest = waterFeats.filter(f => cls(f) !== 'poly');
+  gRoot.append('g').selectAll('path').data(rest).join('path')
+    .attr('class', f => `w ${cls(f)}` + (on(f) ? ' on' : '')).attr('data-id', f => f.id).attr('d', path);
+  gRoot.append('g').selectAll('path').data(rest.filter(f => on(f))).join('path')
+    .attr('class', f => 'hit on' + (cls(f) === 'lake' ? ' lakehit' : '')).attr('data-id', f => f.id).attr('d', path);
+  bindItems('path.w.on,path.hit.on', f => f.id);
+  addLabels();
+}
+// ---------- labels on the map ----------
+function labelPoint(f) {
+  const g = f.geometry; let best = null, bestA = -1;
+  if (/Polygon/.test(g.type)) {
+    for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      const pf = { type: 'Polygon', coordinates: p }, a = path.area(pf);
+      if (a > bestA) { bestA = a; best = pf; }
+    }
+  } else if (/LineString/.test(g.type)) {
+    for (const l of g.type === 'LineString' ? [g.coordinates] : g.coordinates) {
+      const lf = { type: 'LineString', coordinates: l }, a = path.measure(lf);
+      if (a > bestA) { bestA = a; best = lf; }
+    }
+    if (best) { const c = best.coordinates; const p = proj(c[Math.floor(c.length / 2)]); return p && { x: p[0], y: p[1], w: bestA * 0.6 }; }
+  }
+  if (!best) return null;
+  const c = path.centroid(best), b = path.bounds(best);
+  return isNaN(c[0]) ? null : { x: c[0], y: c[1], w: b[1][0] - b[0][0] };
+}
+function addLabels() {
+  const seen = new Set(), data = [];
+  gRoot.selectAll('path.on[data-id],circle.dot.on').each(function (d) {
+    const id = this.dataset.id; if (seen.has(id) || this.classList.contains('hit')) return;
+    let p;
+    if (this.tagName === 'circle') p = { x: +this.getAttribute('cx'), y: +this.getAttribute('cy'), w: 0, dot: 1 };
+    else { if (gRoot.select(`circle.dot[data-id="${id}"]`).size()) return; p = labelPoint(d); }
+    if (!p) return; seen.add(id);
+    const name = nameOf(id); if (!name) return;
+    data.push({ id, ...p, name, abbr: S.kind === 'states' ? id : name });
+  });
+  gRoot.append('g').attr('class', 'labels').selectAll('text').data(data).join('text')
+    .attr('class', 'lbl').attr('data-lid', d => d.id).attr('x', d => d.x).attr('y', d => d.y).text(d => d.name);
+  updateLabels();
+}
+function updateLabels() {
+  if (!gRoot) return;
+  const fs = 12 / k, show = S.mode === 'explore' || S.mode === 'learn', boxes = [];
+  const hits = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const lbls = gRoot.selectAll('text.lbl').nodes().map(n => [n, d3.select(n).datum()]);
+  // area labels first, then dot labels placed only where they don't overlap one already shown
+  lbls.sort((a, b) => (a[1].dot || 0) - (b[1].dot || 0));
+  for (const [node, d] of lbls) (function (d) {
+    let txt = d.name, fits = d.w * k >= d.name.length * 6.6;
+    if (!fits && S.kind === 'states' && (d.w * k >= 22 || d.dot)) { txt = d.abbr; fits = true; }
+    let vis = show && (S.mode === 'learn' ? !!(L && L.placed.has(d.id)) : (fits || d.dot));
+    const shown = S.mode === 'learn' && !fits && S.kind === 'states' ? d.abbr : txt;
+    if (vis) {
+      const w = shown.length * 6.6 / k, y = d.dot ? d.y - dotR() - 3 / k : d.y;
+      const b = [d.x - w / 2, y - fs, d.x + w / 2, y + fs * 0.3];
+      if (d.dot && S.mode === 'explore' && hits(b)) vis = false; else boxes.push(b);
+    }
+    this.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    this.textContent = shown;
+    this.setAttribute('font-size', fs); this.setAttribute('stroke-width', 3 / k);
+    this.setAttribute('dy', d.dot ? -dotR() - 3 / k : fs * 0.35);
+  }).call(node, d);
+}
+function nameOf(id) { return S.kind === 'globe' ? gName(id) : S.kind === 'countries' ? C[id]?.name : S.kind === 'states' ? ST[id]?.name : waterFeats.find(f => f.id === id)?.properties.name; }
+function bindItems(sel, idOf) {
+  const tip = $('tip');
+  gRoot.selectAll(sel)
+    .on('mousemove', (e, d) => {
+      const id = idOf(d);
+      if (S.kind === 'water') gRoot.selectAll(`.w[data-id="${id}"]`).classed('hov', true);
+      else gRoot.selectAll(`.dot[data-id="${id}"]`).classed('hov', true);
+      if ((S.mode === 'quiz' && !(Q && Q.done.has(id))) || (S.mode === 'learn' && !(L && L.placed.has(id)))) { tip.style.display = 'none'; return; }
+      const r = $('mapbox').getBoundingClientRect();
+      const hv = hlValue(id); tip.textContent = nameOf(id) + (hv ? ' · ' + hv : ''); tip.style.display = 'block';
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+    })
+    .on('mouseleave', () => { tip.style.display = 'none'; gRoot.selectAll('.hov').classed('hov', false); })
+    .on('click', (e, d) => { tip.style.display = 'none'; if (e.detail > 1) return; onPick(idOf(d)); }); // the 2nd click of a double-click only zooms
+}
+// ---------- highlight places by a property (Explore: countries, globe, US states) ----------
+const HL = { keys: { c: '', s: '' }, only: null, fold: false };
+const hlKind = () => S.mode !== 'explore' ? null : S.kind === 'states' ? 's' : S.kind === 'countries' || S.kind === 'globe' ? 'c' : null;
+const CATC = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f', '#ff9da7', '#7f7f7f'];
+const SEQC = ['#fde9b8', '#f6b26b', '#e3754a', '#b8424f', '#6d2a5c'];
+const stYear = s => +(s.statehood.match(/\d{4}/) || [0])[0];
+let stArea = null;
+const stAreaOf = id => { if (!stArea) { stArea = {}; for (const f of topojson.feature(usmap, usmap.objects.states).features) stArea[f.id] = d3.geoArea(f) * 6371.0088 ** 2; } return stArea[id]; };
+const HLSETS = {
+  c: {
+    gcat: { label: 'Government type', cats: ['Presidential republic', 'Semi-presidential republic', 'Parliamentary republic', 'Directorial republic', 'Constitutional monarchy', 'Absolute monarchy', 'One-party state', 'Theocracy', 'Military or transitional government', 'Territory or dependency'], v: c => c.gcat },
+    era: { label: 'When founded or independent', cats: ['Before 1500', '1500–1799', '1800–1899', '1900–1945', '1946–1989', '1990 or later'], v: c => c.estY == null ? null : c.estY < 1500 ? 'Before 1500' : c.estY < 1800 ? '1500–1799' : c.estY < 1900 ? '1800–1899' : c.estY < 1946 ? '1900–1945' : c.estY < 1990 ? '1946–1989' : '1990 or later' },
+    lang: { label: 'Main language', cats: ['English', 'Spanish', 'French', 'Arabic', 'Portuguese', 'Russian', 'German', 'Other'], v: c => c.languages.length ? (c.languages.find(l => ['English', 'Spanish', 'French', 'Arabic', 'Portuguese', 'Russian', 'German'].includes(l)) || 'Other') : null },
+    drive: { label: 'Driving side', cats: ['Left', 'Right'], v: c => c.drive ? c.drive[0].toUpperCase() + c.drive.slice(1) : null },
+    landlocked: { label: 'Landlocked', cats: ['Landlocked', 'Has a coastline'], v: c => c.landlocked ? 'Landlocked' : 'Has a coastline' },
+    population: { label: 'Population', num: c => c.population || null, f: v => fmt(Math.round(v)) },
+    area: { label: 'Area', num: c => c.area || null, f: v => fmt(Math.round(v)) + ' km²' },
+    density: { label: 'Population density', num: c => c.population && c.area ? c.population / c.area : null, f: v => fmt(Math.round(v)) + '/km²' },
+    gdp: { label: 'GDP per person', num: c => c.gdp, f: v => '$' + fmt(Math.round(v)) },
+    life: { label: 'Life expectancy', num: c => c.life, f: v => v.toFixed(1) + ' yrs' },
+    age: { label: 'Median age', num: c => c.age, f: v => v.toFixed(1) + ' yrs' },
+    urban: { label: 'Urban population', num: c => c.urban, f: v => Math.round(v) + '%' },
+    lit: { label: 'Literacy', num: c => c.lit, f: v => Math.round(v) + '%' },
+    net: { label: 'Internet users', num: c => c.net, f: v => Math.round(v) + '%' },
+    fert: { label: 'Births per woman', num: c => c.fert, f: v => v.toFixed(1) },
+    elec: { label: 'Access to electricity', num: c => c.elec, f: v => Math.round(v) + '%' },
+    forest: { label: 'Forest cover', num: c => c.forest, f: v => Math.round(v) + '%' },
+    co2: { label: 'CO₂ per person', num: c => c.co2, f: v => v.toFixed(1) + ' t' },
+    gdptot: { label: 'Size of economy (GDP)', num: c => c.gdptot, f: v => '$' + (v >= 1e12 ? (v / 1e12).toFixed(1) + 'T' : v >= 1e9 ? Math.round(v / 1e9) + 'B' : Math.round(v / 1e6) + 'M') },
+  },
+  s: {
+    region: { label: 'Census region', cats: ['Northeast', 'Midwest', 'South', 'West'], v: s => s.region },
+    era: { label: 'When it became a state', cats: ['Original 13 (1787–1790)', '1791–1850', '1851–1900', '1901 or later'], v: s => s.order <= 13 ? 'Original 13 (1787–1790)' : stYear(s) <= 1850 ? '1791–1850' : stYear(s) <= 1900 ? '1851–1900' : '1901 or later' },
+    gparty: { label: "Governor's party", cats: ['Democratic', 'Republican', 'Independent'], v: s => s.party ? (/Democrat/.test(s.party) ? 'Democratic' : /Republican/.test(s.party) ? 'Republican' : 'Independent') : null },
+    capbig: { label: 'Capital is the largest city', cats: ['Capital is the largest city', 'Capital is not the largest city'], v: s => s.capital === s.largest ? 'Capital is the largest city' : 'Capital is not the largest city' },
+    population: { label: 'Population', num: s => s.population, f: v => fmt(Math.round(v)) },
+    area: { label: 'Area', num: s => stAreaOf(s.id), f: v => fmt(Math.round(v / 1000) * 1000) + ' km²' },
+    density: { label: 'Population density', num: s => s.population / stAreaOf(s.id), f: v => fmt(Math.round(v)) + '/km²' },
+    counties: { label: 'Number of counties', num: s => s.counties, f: v => fmt(v) },
+    inc: { label: 'Median household income', num: s => s.inc, f: v => '$' + fmt(v) },
+    mage: { label: 'Median age', num: s => s.mage, f: v => v.toFixed(1) + ' yrs' },
+    home: { label: 'Median home value', num: s => s.home, f: v => '$' + fmt(v) },
+    rent: { label: 'Median rent', num: s => s.rent, f: v => '$' + fmt(v) + '/mo' },
+    own: { label: 'Homes owned (not rented)', num: s => s.own, f: v => v.toFixed(1) + '%' },
+    bach: { label: "Adults with a bachelor's degree", num: s => s.bach, f: v => v.toFixed(1) + '%' },
+    olang: { label: 'Speak a language other than English', num: s => s.olang, f: v => v.toFixed(1) + '%' },
+    pov: { label: 'Below the poverty line', num: s => s.pov, f: v => v.toFixed(1) + '%' },
+    commute: { label: 'Average commute', num: s => s.commute, f: v => v.toFixed(1) + ' min' },
+  },
+};
+const hlSrc = k => k === 's' ? ST : C;
+let hlCache = null;
+function hlInfo() {
+  const k = hlKind(); if (!k) return null;
+  const D = HLSETS[k][HL.keys[k]]; if (!D) return null;
+  const ck = k + HL.keys[k]; if (hlCache && hlCache.ck === ck) return hlCache;
+  const all = Object.values(hlSrc(k));
+  let res;
+  if (D.cats) {
+    const cnt = {}; for (const c of all) { const v = D.v(c); if (v) cnt[v] = (cnt[v] || 0) + 1; }
+    const cats = D.cats.filter(x => cnt[x]);
+    res = { items: cats.map((x, i) => ({ label: x, col: CATC[i % CATC.length], n: cnt[x] })), of: c => { const i = cats.indexOf(D.v(c)); return i < 0 ? null : i; }, val: c => D.v(c) };
+  } else {
+    const vals = all.map(D.num).filter(v => v != null && isFinite(v)).sort((a, b) => a - b);
+    const q = [1, 2, 3, 4].map(i => vals[Math.floor(vals.length * i / 5)]);
+    const items = SEQC.map((col, i) => ({ col, label: i === 0 ? `Under ${D.f(q[0])}` : i === 4 ? `${D.f(q[3])} or more` : `${D.f(q[i - 1])} to ${D.f(q[i])}`, n: 0 }));
+    const of = c => { const v = D.num(c); if (v == null || !isFinite(v)) return null; let i = 0; while (i < 4 && v >= q[i]) i++; return i; };
+    for (const c of all) { const i = of(c); if (i != null) items[i].n++; }
+    res = { items, of, val: c => { const v = D.num(c); return v == null ? null : D.f(v); } };
+  }
+  return hlCache = { ck, ...res };
+}
+let hlBuilt = '';
+function renderHL() {
+  const box = $('hlbox'); if (!box) return;
+  const k = hlKind();
+  box.hidden = !k; if (!k) return;
+  if (hlBuilt !== k) {
+    hlBuilt = k; HL.only = null;
+    const opts = Object.entries(HLSETS[k]);
+    $('hlsel').innerHTML = '<option value="">Nothing</option>' + `<optgroup label="Groups">${opts.filter(([, d]) => d.cats).map(([v, d]) => `<option value="${v}">${esc(d.label)}</option>`).join('')}</optgroup><optgroup label="Rankings">${opts.filter(([, d]) => d.num).map(([v, d]) => `<option value="${v}">${esc(d.label)}</option>`).join('')}</optgroup>`;
+    $('hlsel').value = HL.keys[k];
+  }
+  const info = hlInfo();
+  const where = k === 's' ? 'Counts are for all 50 states.' : 'Counts are worldwide.';
+  $('hllegend').innerHTML = !info ? '' : HL.fold ? '<a href="#" class="fold">Show key</a>' : info.items.map((it, i) => `<button data-i="${i}" class="${HL.only != null && HL.only !== i ? 'off' : ''}" style="--hl:${it.col}"><i></i>${esc(it.label)}<small>${it.n}</small></button>`).join('') + `<p class="note" style="margin:4px 0 0;font-size:12px">${where} Click a group to show only it. <a href="#" class="fold">Hide key</a></p>`;
+  $('hllegend').querySelectorAll('.fold').forEach(a => a.onclick = e => { e.preventDefault(); HL.fold = !HL.fold; renderHL(); });
+  $('hllegend').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; HL.only = HL.only === i ? null : i; renderHL(); paint(); });
+}
+function hlValue(id) { const info = hlInfo(); const c = info && hlSrc(hlKind())[id]; return c ? info.val(c) : null; }
+
+function paint() {
+  if (!gRoot) return;
+  const hli = hlInfo(), src = hlSrc(hlKind());
+  renderHL();
+  gRoot.selectAll('path.c[data-id],circle.dot[data-id]').each(function () {
+    const c = src[this.dataset.id], use = hli && !(S.kind === 'globe' && this.dataset.layer !== 'c'), i = use && c ? hli.of(c) : null;
+    this.classList.toggle('hl', !!use);
+    this.classList.toggle('dim', !!use && (i == null || (HL.only != null && HL.only !== i)));
+    if (use && i != null) this.style.setProperty('--hl', hli.items[i].col); else this.style.removeProperty('--hl');
+  });
+  updateLabels();
+  if (S.mode === 'learn' && L) gRoot.selectAll('[data-id]').each(function () { if (!this.classList.contains('hit')) { const id = this.dataset.id; this.classList.toggle('ok', L.placed.has(id) && !L.auto.has(id)); this.classList.toggle('auto', L.auto.has(id)); } });
+  const g = KL[S.kind];
+  gRoot.selectAll('[data-id]').each(function () {
+    const id = this.dataset.id;
+    this.classList.toggle('learned', !!got(g, id)?.l && S.mode === 'explore');
+    this.classList.toggle('sel', S.sel === id && S.mode === 'explore' && S.kind !== 'water');
+    if (S.kind === 'water' && this.classList.contains('w')) this.classList.toggle('hov', S.sel === id && S.mode === 'explore');
+  });
+}
+function flash(id, cls, ms) {
+  const els = gRoot.selectAll(`[data-id="${id}"]`).filter(function () { return !this.classList.contains('hit'); });
+  els.classed(cls, true); if (ms) setTimeout(() => els.classed(cls, false), ms);
+}
+
+// ---------- explore ----------
+function onPick(id) {
+  if (S.mode === 'extreme') return xAnswer(id);
+  if (S.mode === 'quiz') return answer(id);
+  if (S.mode === 'learn') return L && L.sel ? learnPlace(L.sel, id) : null;
+  S.sel = id;
+  const g = KL[S.kind];
+  const r = rec(g, id); r.s = (r.s | 0) + 1; save();
+  paint(); renderProgress(); showInfo(id);
+}
+const fmt = n => n == null ? '—' : n.toLocaleString('en-US');
+function showInfo(id) {
+  const box = $('info'); box.hidden = false; box.classList.add('open');
+  const key = S.kind === 'countries' || S.kind === 'globe' ? id : S.kind === 'states' ? 's:' + id : 'w:' + id;
+  const wk = wiki[key];
+  const wikiTitle = wk?.title || nameOf(id);
+  const wikiHTML = wk?.extract ? `<div class="wiki">${wk.extract.split(/\n+/).slice(0, 3).map(p => `<p>${esc(p)}</p>`).join('')}</div>` : '';
+  const link = `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia</a>`;
+  if (S.kind === 'states') {
+    const t = ST[id];
+    const rows = [['Capital', t.capital], ['Largest city', t.largest], ['Population', t.pop24 ? fmt(t.pop24) + ' (2024 estimate)' : fmt(t.population) + ' (2020 census)'], ['Counties', t.counties + (t.id === 'LA' ? ' parishes' : t.id === 'AK' ? ' boroughs and census areas' : '')], ['Statehood', `${t.statehood} (state #${t.order})`], ['Governor', t.gov && `${t.gov}${t.party ? ' (' + t.party.replace(/ Party$/, '') + ')' : ''}${t.govSince ? ', since ' + t.govSince : ''}`], ['Nickname', t.nickname], ['Postal code', t.id], ['Region', t.region], ['Median household income', t.inc && '$' + fmt(t.inc)], ['Median age', t.mage && t.mage.toFixed(1) + ' years'], ['Median home value', t.home && '$' + fmt(t.home)], ['Median rent', t.rent && '$' + fmt(t.rent) + ' a month'], ['Homes owned (not rented)', t.own && t.own.toFixed(1) + '%'], ["Adults with a bachelor's degree", t.bach && t.bach.toFixed(1) + '%'], ['Speak a language other than English at home', t.olang && t.olang.toFixed(1) + '%'], ['Below the poverty line', t.pov && t.pov.toFixed(1) + '%'], ['Average commute', t.commute && t.commute.toFixed(1) + ' minutes']];
+    box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(t.name)}" hidden><h2>${esc(t.name)}</h2><p class="off">${esc(wk?.desc || 'U.S. state')}</p>
+      <dl class="facts">${rows.filter(r => r[1]).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${t.inc ? '<p class="src">People, income and housing: U.S. Census Bureau, American Community Survey 2024 (1-year estimates).</p>' : ''}`;
+    loadFlags().then(f => {
+      const img = $('flagimg'); if (!img || !f['s:' + id] || S.sel !== id) return;
+      img.src = flagURL(id); img.hidden = false;
+    }).catch(() => {});
+  } else if (S.kind === 'water') {
+    const f = waterFeats.find(f => f.id === id);
+    box.innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(f.properties.name)}</h2><p class="off">${esc(f.properties.type.replace(/s$/, '').replace('Seas, gulfs and bay', 'Sea, gulf or bay'))}</p>${wk?.desc ? `<p>${esc(wk.desc)}.</p>` : ''}`;
+  } else {
+    const c = C[id];
+    const plural = t => { t = t.toLowerCase(); return /y$/.test(t) && !/ey$/.test(t) ? t.slice(0, -1) + 'ies' : /s$/.test(t) ? t : t + 's'; };
+    const T = c.subdiv.types;
+    const sub = !c.subdiv.total ? (c.cldr || c.sub || c.id === 'SH' ? '—' : 'None listed in ISO 3166-2') : T.length === 1 ? `${c.subdiv.total} ${c.subdiv.total > 1 ? plural(T[0][0]) : T[0][0].toLowerCase()}` : `${c.subdiv.total} (${T.map(([t, n]) => `${n} ${n > 1 ? plural(t) : t.toLowerCase()}`).join(', ')})`;
+    const borders = c.borders.map(a => byA3[a]?.name).filter(Boolean);
+    const rows = [
+      ['Capital', c.capital.join(', ') || 'None'],
+      ['Population', fmt(c.population)],
+      ['Area', c.area ? (c.area < 1 ? c.area : fmt(Math.round(c.area))) + ' km²' : '—'],
+      ['States or regions', sub],
+      ['Status', c.status || (c.independent ? (c.un ? 'Independent, UN member' : 'Independent') : 'Territory or dependency')],
+      ['Government', c.gov],
+      ['Head of state', c.hos],
+      ['Head of government', c.hog],
+      ['Founded or independent', c.est],
+      ['GDP per person', c.gdp && '$' + fmt(c.gdp) + ' (PPP)'],
+      ['Life expectancy', c.life && c.life + ' years'],
+      ['Median age', c.age && c.age + ' years'],
+      ['Urban population', c.urban != null && c.urban + '%'],
+      ['Literacy', c.lit && c.lit + '%'],
+      ['Internet users', c.net && c.net + '% of people'],
+      ['Births per woman', c.fert],
+      ['Access to electricity', c.elec && c.elec + '%'],
+      ['Forest cover', c.forest != null && c.forest + '% of land'],
+      ['CO₂ per person', c.co2 && c.co2 + ' tonnes a year'],
+      ['Economy (GDP)', c.gdptot && '$' + (c.gdptot >= 1e12 ? (c.gdptot / 1e12).toFixed(2) + ' trillion' : c.gdptot >= 1e9 ? (c.gdptot / 1e9).toFixed(1) + ' billion' : Math.round(c.gdptot / 1e6) + ' million')],
+      ['Languages', c.languages.join(', ') || '—'],
+      ['Currency', c.currencies.join(', ') || '—'],
+      ['People are called', c.demonym || '—'],
+      ['Borders', borders.length ? borders.join(', ') : (c.landlocked ? '—' : 'No land borders')],
+      ['Landlocked', c.landlocked ? 'Yes' : 'No'],
+      ['Drives on the', c.drive || '—'],
+      ['Region', c.subregion || c.region],
+      ['Codes', [c.id, c.a3, c.num].filter(Boolean).join(' · ') + (c.cldr ? ' (Unicode CLDR code)' : c.sub ? ' (ISO 3166-2 code)' : '')],
+    ];
+    box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(c.name)}" hidden>
+      <h2>${esc(c.name)}</h2><p class="off">${esc(c.official)}</p>
+      <dl class="facts">${rows.filter(r => r[1]).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${c.gov || c.gdp ? '<p class="src">Government and founding date: CIA World Factbook. Leaders: Factbook, updated with 2026 changes from Wikidata. Stats: World Bank (latest year available), or the Factbook where the World Bank has none.</p>' : ''}`;
+    loadFlags().then(f => {
+      const img = $('flagimg'); if (!img || !f[id] || S.sel !== id) return;
+      img.src = URL.createObjectURL(new Blob([f[id]], { type: 'image/svg+xml' })); img.hidden = false;
+    }).catch(() => {});
+  }
+  box.querySelector('.x').onclick = closeInfo;
+  const wb = $('wikibox'); wb.hidden = false;
+  const cp = (S.kind === 'countries' || S.kind === 'globe') && capInfo ? capInfo[id] : null;
+  const ph = cp ? `<figure class="cap"><img id="capimg" alt="${esc(cp.city)}"><figcaption><b>${esc(cp.city)}</b>, the capital${cp.credit ? `<br>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cp.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}</figcaption></figure>` : '';
+  wb.innerHTML = `<h2>About ${esc(nameOf(id))}</h2><div class="about">${ph}<div>${wikiHTML || '<p class="note">No Wikipedia summary for this one yet.</p>'}${link}</div></div>`;
+  const cu = key.startsWith('w:') ? null : culture[key], cf = (S.kind === 'countries' || S.kind === 'globe') ? cultFB[id] : null;
+  if (cu?.extract || cf) {
+    let h = '<h2 class="culh">Culture</h2>';
+    if (cu?.extract) {
+      const fig = cu.img ? `<figure class="cap"><img id="culimg" alt="Culture of ${esc(nameOf(id))}"><figcaption>Photo: ${esc(cu.img.credit)}${cu.img.license ? ' (' + esc(cu.img.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cu.img.file)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : '';
+      const [art, sec] = cu.title.split('#');
+      h += `<div class="about">${fig}<div><div class="wiki">${cu.extract.split(/\n+/).slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('')}</div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g, '_'))}${sec ? '#' + sec : ''}" target="_blank" rel="noopener">Read more on Wikipedia</a></div></div>`;
+    }
+    if (cf) {
+      const rows = [['National symbols', cf.symbols], ['National colors', cf.colors], ['National anthem', cf.anthem], ['National holiday', cf.holiday], ['Religions', cf.religions], ['Ethnic groups', cf.ethnic],
+        ['UNESCO World Heritage Sites', cf.heritage && (cf.heritage + (cf.sites?.length ? '. Including: ' + cf.sites.join('; ') : ''))]].filter(r => r[1]);
+      h += `<dl class="facts cult">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="src">Culture facts: CIA World Factbook (2025–26 data).</p>`;
+    }
+    wb.insertAdjacentHTML('beforeend', h);
+    if (cu?.img) fetch(`culture/${key.replace(':', '-')}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('culimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
+  }
+  const fg = key.startsWith('w:') ? null : figs[key];
+  if (fg?.length) {
+    const y = v => v == null ? '?' : v < 0 ? -v + ' BC' : v;
+    const occ = o => o ? o[0] + o.slice(1).toLowerCase() : '';
+    wb.insertAdjacentHTML('beforeend', `<h2 class="culh">Historical figures</h2><p class="note" style="margin-top:-4px">The best-known people born in ${esc(nameOf(id))} who are no longer living.</p><ul class="figs">${fg.map(p => `<li>${p.wp ? `<a href="https://en.wikipedia.org/?curid=${p.wp}" target="_blank" rel="noopener">${esc(p.name)}</a>` : `<b>${esc(p.name)}</b>`} <span class="yrs">${y(p.b)}–${y(p.d)}</span><br><span>${esc(occ(p.occ))}${p.place ? ', born in ' + esc(p.place) : ''}</span></li>`).join('')}</ul><p class="src">Source: <a href="https://pantheon.world" target="_blank" rel="noopener">Pantheon</a> (MIT Media Lab and Datawheel, 2025 data, CC BY 4.0), ranked by its Historical Popularity Index.</p>`);
+  }
+  if (cp) fetch(`capitals/${id}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('capimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
+  if (innerWidth > 900) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function closeInfo() { S.sel = null; $('info').hidden = true; $('wikibox').hidden = true; $('info').classList.remove('open'); paint(); }
+
+// ---------- learn (word bank, drag onto the map) ----------
+let L = null;
+function startLearn() {
+  L = { ids: d3.shuffle(members(current(), wcont()).slice()), placed: new Set(), auto: new Set(), miss: {}, sel: null, msg: '', misses: 0 };
+  if (qt() === 'flag') loadFlags().then(renderLearn); else renderLearn();
+  paint();
+}
+function chipLabel(id) {
+  const t = qt();
+  if (t === 'flag') return `<img src="${flagURL(id)}" alt="A flag">`;
+  if (t === 'capital') return esc(S.kind === 'states' ? ST[id].capital : C[id].capital.join(' / '));
+  if (t === 'leader') return esc(leaderOf(id));
+  return esc(nameOf(id));
+}
+function renderLearn() {
+  if (!L || S.mode !== 'learn') return;
+  const types = S.kind === 'water' ? [] : S.kind === 'states' ? [['place', 'Names'], ['capital', 'Capitals'], ['flag', 'Flags'], ['leader', 'Governors']] : [['place', 'Names'], ['capital', 'Capitals'], ['flag', 'Flags'], ['leader', 'Leaders']];
+  const left = L.ids.filter(id => !L.placed.has(id));
+  const what = { place: S.kind === 'water' ? 'name' : S.kind === 'states' ? 'state name' : 'country name', capital: 'capital', flag: 'flag', leader: S.kind === 'states' ? 'governor' : 'leader' }[qt()];
+  $('learncard').innerHTML = `<h2>Learn: ${esc(current())}${wcont() !== 'All' ? ' in ' + esc(wcont()) : ''}</h2>
+    ${types.length ? `<div class="qt" role="group" aria-label="What to place">${types.map(([v, l]) => `<button data-qt="${v}" aria-pressed="${qt() === v}">${l}</button>`).join('')}</div>` : ''}
+    <p class="note" style="margin:0 0 10px">Drag each ${what} onto the right place on the map. You can also tap one, then tap the map.</p>
+    <div class="qs"><div><b>${L.placed.size - L.auto.size}</b><span>right</span></div><div><b>${L.auto.size}</b><span>filled in</span></div><div><b>${left.length}</b><span>to go</span></div></div>
+    <div class="legend" style="margin:0 0 8px"><span><i style="background:var(--citron)"></i>You placed it</span><span><i style="background:var(--orange)"></i>Filled in after 3 misses</span></div>
+    <p class="msg" aria-live="polite">${esc(left.length ? L.msg : 'All placed! Try the quiz when you feel ready.')}</p>
+    <div class="bank${qt() === 'flag' ? ' flags' : ''}" id="bank">${left.map(id => `<button class="chip${L.sel === id ? ' on' : ''}" data-id="${esc(id)}" aria-pressed="${L.sel === id}">${chipLabel(id)}</button>`).join('')}</div>
+    <div class="row2" style="margin-top:12px"><button class="btn alt" id="lreset">Start over</button><button class="btn alt" id="lhint" ${L.sel ? '' : 'disabled'}>Show me where</button></div>
+    <p class="note">Learn mode is practice, so it doesn't change your progress bars.</p>`;
+  $('learncard').querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { S.qtype = b.dataset.qt; buildTabs(); });
+  $('lreset').onclick = startLearn;
+  $('lhint').onclick = () => { if (L.sel) { flash(L.sel, 'reveal'); setTimeout(() => gRoot.selectAll('.reveal').classed('reveal', false), 2400); } };
+}
+// drag a chip with the pointer (mouse, pen or touch); a short press without moving selects it instead
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const chip = e.target.closest('.chip'); if (!chip || S.mode !== 'learn') return;
+  e.preventDefault();
+  drag = { id: chip.dataset.id, x: e.clientX, y: e.clientY, moved: false, ghost: null, chip };
+  try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+    drag.moved = true;
+    drag.ghost = drag.chip.cloneNode(true); drag.ghost.classList.add('ghost'); document.body.append(drag.ghost);
+    drag.chip.classList.add('dragging');
+  }
+  if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
+});
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.chip.classList.remove('dragging');
+  if (!d.moved) { L.sel = L.sel === d.id ? null : d.id; renderLearn(); return; }
+  d.ghost.remove();
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const hit = el && $('map').contains(el) ? el.closest('[data-id]') : null;
+  if (hit) learnPlace(d.id, hit.dataset.id);
+});
+document.addEventListener('pointercancel', () => { if (drag) { drag.ghost?.remove(); drag.chip.classList.remove('dragging'); drag = null; } });
+function learnPlace(want, at) {
+  if (!L || L.placed.has(at) || !nameOf(at)) return;
+  if (want === at) {
+    L.placed.add(want); L.sel = null;
+    L.msg = `Yes! ${qt() === 'place' ? nameOf(want) : (qt() === 'capital' ? chipText(want) + ' is the capital of ' : qt() === 'leader' ? leaderOf(want) + ' leads ' : 'That is the flag of ') + nameOf(want)}.`;
+    paint();
+  } else {
+    L.misses++; flash(at, 'bad', 900);
+    const n = L.miss[want] = (L.miss[want] | 0) + 1;
+    if (n >= 3) {
+      L.placed.add(want); L.auto.add(want); L.sel = null;
+      L.msg = `That's ${nameOf(at)}. After 3 misses, the right answer is filled in for you: ${qt() === 'place' ? nameOf(want) : (qt() === 'capital' ? chipText(want) + ' is the capital of ' : qt() === 'leader' ? leaderOf(want) + ' leads ' : 'that is the flag of ') + nameOf(want)}.`;
+      paint();
+    } else L.msg = `That's ${nameOf(at)}. Try again (${3 - n} ${n === 2 ? 'try' : 'tries'} left for this one).`;
+  }
+  renderLearn();
+}
+const chipText = id => S.kind === 'states' ? ST[id].capital : C[id].capital.join(' / ');
+
+// ---------- quiz ----------
+let Q = null;
+function startQuizIfNeeded() {
+  const qz = S.mode === 'quiz' || S.mode === 'extreme';
+  $('prompt').hidden = !qz; $('quizcard').hidden = !qz;
+  $('learncard').hidden = S.mode !== 'learn';
+  if (S.mode === 'extreme') { L = null; Q = null; startExtreme(); return; }
+  if (S.mode === 'learn') startLearn(); else L = null;
+  if (S.mode !== 'quiz') { Q = null; return; }
+  newQuiz();
+}
+function newQuiz(onlyNew) {
+  const g = pkey();
+  let ids = members(current(), wcont());
+  if (onlyNew) { const left = ids.filter(id => !got(g, id)?.l); if (left.length) ids = left; }
+  Q = { kind: S.kind, group: current(), bk: onlyNew || qt() === 'leader' ? null : bestKey(S.kind, current(), qt(), wcont()), total: ids.length, g, list: d3.shuffle(ids.slice()), i: 0, right: 0, wrong: 0, tries: 0, done: new Set(), firstTry: 0, busy: false, onlyNew: !!onlyNew };
+  draw(); nextQ();
+}
+function nextQ() {
+  if (!Q) return;
+  Q.tries = 0; Q.busy = false;
+  const p = $('prompt');
+  if (Q.i >= Q.list.length) {
+    p.innerHTML = Q.prest ? `<b>${esc(Q.group)} mastered!</b><span>Prestige star ${Q.prest} earned. Your bars start again for the next level.</span>` : `<b>Round complete!</b><span>${Q.firstTry} of ${Q.list.length} on the first try (${Math.round(100 * Q.firstTry / Q.list.length)}%)</span>`;
+    renderQuizCard(true); return;
+  }
+  const id = Q.list[Q.i], t = qt();
+  if (t === 'capital') {
+    const cap = S.kind === 'states' ? ST[id].capital : C[id].capital.join(' / ');
+    p.innerHTML = `<span>Click the ${S.kind === 'states' ? 'state' : 'country'} whose capital is</span><b>${esc(cap)}</b>`;
+  } else if (t === 'leader') {
+    p.innerHTML = `<span>Click the ${S.kind === 'states' ? 'state' : 'country'} led by</span><b>${esc(leaderOf(id))}</b>`;
+  } else if (t === 'flag') {
+    p.innerHTML = `<span>Click the ${S.kind === 'states' ? 'state' : 'country'} with this flag</span><img class="qflag" id="qflag" alt="Flag to identify">`;
+    loadFlags().then(f => { const img = $('qflag'); if (img && Q && Q.list[Q.i] === id) img.src = flagURL(id); });
+  } else p.innerHTML = `<span>Click on</span><b>${esc(nameOf(id))}</b>`;
+  renderQuizCard();
+}
+function answer(id) {
+  if (!Q || Q.busy || Q.i >= Q.list.length || Q.done.has(id)) return;
+  const want = Q.list[Q.i], r = rec(Q.g, want);
+  if (id === want) {
+    Q.busy = true; Q.right++;
+    if (Q.tries === 0) { Q.firstTry++; r.l = 1; recordBest(); }
+    r.r = (r.r | 0) + 1; save();
+    flash(id, 'ok'); Q.done.add(id);
+    Q.msg = Q.tries === 0 ? `Yes, that's ${nameOf(want)}!` : `Got it: ${nameOf(want)}.`;
+    Q.i++; renderProgress(); renderQuizCard(); setTimeout(nextQ, 700);
+  } else {
+    Q.tries++; Q.wrong++; r.x = (r.x | 0) + 1; if (Q.tries === 1) r.l = 0; save();
+    flash(id, 'bad', 900);
+    if (Q.tries >= 3) {
+      Q.busy = true; flash(want, 'reveal');
+      Q.msg = `That was ${nameOf(id)}. Here is ${nameOf(want)}.`;
+      Q.done.add(want); Q.i++; renderProgress();
+      setTimeout(() => { gRoot.selectAll(`[data-id="${want}"]`).classed('reveal', false).classed('ok', true); nextQ(); }, 2200);
+    } else Q.msg = `That's ${nameOf(id)}. Try again (${3 - Q.tries} ${Q.tries === 2 ? 'try' : 'tries'} left).`;
+    renderQuizCard();
+  }
+}
+function renderQuizCard(done) {
+  const left = Q.list.length - Q.i;
+  const pct = Q.right + Q.wrong ? Math.round(100 * Q.right / (Q.right + Q.wrong)) : 0;
+  const types = S.kind === 'water' ? [] : S.kind === 'states' ? [['place', 'Find the state'], ['capital', 'Capitals'], ['flag', 'Flags']].concat(Object.values(ST).some(s => s.gov) ? [['leader', 'Governors']] : []) : [['place', 'Find the country'], ['capital', 'Capitals'], ['flag', 'Flags'], ['leader', 'Leaders']];
+  $('quizcard').innerHTML = `<h2>Quiz: ${esc(current())}${wcont() !== 'All' ? ' in ' + esc(wcont()) : ''}</h2>
+    ${types.length ? `<div class="qt" role="group" aria-label="Quiz type">${types.map(([v, l]) => `<button data-qt="${v}" aria-pressed="${qt() === v}">${l}</button>`).join('')}</div>` : ''}
+    <div class="qs"><div><b>${Q.firstTry}</b><span>first try</span></div><div><b>${left}</b><span>to go</span></div><div><b>${pct}%</b><span>accuracy</span></div></div>
+    <p class="msg" id="qmsg" aria-live="polite">${esc(done ? (Q.prest ? `Prestige star ${Q.prest} for ${Q.group}! Every bar for it resets so you can go again.` : Q.firstTry === Q.total && Q.bk ? 'Perfect round! This bar is full.' : 'Nice work. Start another round?') : Q.msg || '')}</p>
+    <div class="row2"><button class="btn" id="qnew">${done ? 'New round' : 'Restart'}</button><button class="btn alt" id="qnew2">Only ones I haven't learned</button>${done ? '' : '<button class="btn alt" id="qskip">Skip</button>'}</div>
+    <p class="note">${qt() === 'leader' ? (S.kind === 'states' ? 'Governors quiz: find the state each current governor leads.' : 'Leaders quiz: find the country led by each current head of government (or head of state, where there is no separate one). Only independent countries are included.') + ' It is extra practice and does not change your progress bars.' : Q.bk || Q.prest ? 'Your best score in a full round fills the progress bar, counting only first-try answers. Score 100% on every bar for a region to earn a prestige star.' : 'Practice round: it covers only the ones you haven\'t learned, so it doesn\'t change your progress bars.'} Three misses show you where the answer is.</p>`;
+  $('quizcard').querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { S.qtype = b.dataset.qt; buildTabs(); });
+  $('qnew').onclick = () => newQuiz(false);
+  $('qnew2').onclick = () => newQuiz(true);
+  if ($('qskip')) $('qskip').onclick = () => { Q.list.push(Q.list.splice(Q.i, 1)[0]); nextQ(); };
+}
+
+// ---------- progress bars ----------
+function renderProgress() {
+  if (!C) return;
+  $('prognote').hidden = S.kind === 'globe';
+  if (S.kind === 'globe') return renderGlobeProgress();
+  const types = TYPES[S.kind];
+  const pc = v => Math.floor(v * 100);
+  const bar = (label, v, col, attrs, cls = '') => `<button class="pgr${cls}" ${attrs}><span>${label}</span><div class="bar thin"><i style="width:${v * 100}%;background:${col}"></i></div><span class="pct">${pc(v)}%</span></button>`;
+  $('prog').innerHTML = groups().map(name => {
+    const vals = types.map(t => barValue(S.kind, name, t)), all = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const n = prestOf(rkey(S.kind, name));
+    let h = `<div class="pg"><button class="pgh" data-g="${esc(name)}"><b>${esc(name)}</b>${n ? `<span class="badge" title="Completed ${n} time${n > 1 ? 's' : ''}">★ ${n}</span>` : ''}<span class="pct">${pc(all)}%</span></button>`;
+    h += types.map((t, k) => bar(TLABEL[t], vals[k], TCOL[t], `data-g="${esc(name)}" data-t="${t}" aria-label="${esc(name)} ${TLABEL[t]}: best score ${pc(vals[k])}%"`)).join('');
+    if (S.kind === 'water' && hasCont(name) && name === current())
+      h += CONTS.filter(ct => members(name, ct).length).map(ct => bar(esc(ct), bestOf('water', name, 'place', ct), 'var(--orange)', `data-g="${esc(name)}" data-t="place" data-c="${esc(ct)}"`, ' sub')).join('');
+    return h + '</div>';
+  }).join('');
+  $('legend').innerHTML = types.map(t => `<span><i style="background:${TCOL[t]}"></i>${TLABEL[t]}</span>`).join('') + '<span><b class="badge">★</b> times completed</span>';
+}
+}
+</script>
+</body>
+</html>
