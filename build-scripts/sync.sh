@@ -13,6 +13,7 @@ python3 - <<'PY'
 p='/home/user/worldmaptrainer/index.html'; s=open(p).read()
 tag='<meta name="google-adsense-account" content="ca-pub-4727400845927617">\n<script src="ads.js"></script>'
 if 'ads.js' not in s: s=s.replace('</head>', tag+'\n</head>',1)
+if 'src="auth.js"' not in s: s=s.replace('</head>', '<script type="module" src="auth.js"></script>\n</head>',1)
 open(p,'w').write(s)
 PY
 echo "google.com, pub-4727400845927617, DIRECT, f08c47fec0942fa0" > /home/user/worldmaptrainer/ads.txt

@@ -220,6 +220,7 @@ footer{padding:0 max(16px,calc(50% - 680px)) 28px;color:var(--mute);font-size:13
 </style>
 <meta name="google-adsense-account" content="ca-pub-4727400845927617">
 <script src="ads.js"></script>
+<script type="module" src="auth.js"></script>
 </head>
 <body>
 <header>
@@ -356,7 +357,18 @@ if (!P.mig?.states3) { migrateStates3(P); try { localStorage.setItem('wmt-progre
 function save() {
   try { localStorage.setItem('wmt-progress', JSON.stringify(P)); } catch (e) {}
   if (db && uid) { clearTimeout(saveT); saveT = setTimeout(() => db.doc(`data/users/${uid}/progress`).set({ json: JSON.stringify(P) }).catch(() => {}), 1200); }
+  try { window.WMT?.onSave?.(P); } catch (e) {}
 }
+// Merge another copy of progress (Claude account or website account) into P, keeping the best of each.
+function mergeProgress(remote) {
+  remote = migrateStates3(remote || {});
+  for (const g of Object.keys(remote)) for (const [key, v] of Object.entries(remote[g] || {})) {
+    if (g === 'best' || g === 'prest' || g === 'mig') { (P[g] ||= {})[key] = Math.max(P[g][key] || 0, +v || 0); continue; }
+    const l = (P[g] ||= {})[key] || {}; P[g][key] = { s: Math.max(l.s|0, v.s|0), r: Math.max(l.r|0, v.r|0), x: Math.max(l.x|0, v.x|0), l: l.l || v.l };
+  }
+}
+// Hooks for the website's sign-in (auth.js on worldmaptrainer.com); unused in the Claude version.
+window.WMT = { getP: () => P, onSave: null, merge: remote => { mergeProgress(remote); save(); renderProgress(); paint(); }, note: t => { $('savenote').textContent = t; } };
 (async () => {
   try {
     if (!window.claude?.use) return;
@@ -365,11 +377,7 @@ function save() {
     const id = await u.id(); if (!id) return;
     const snap = await d.doc(`data/users/${id}/progress`).get();
     if (snap.exists) {
-      const remote = migrateStates3(JSON.parse(snap.data().json || '{}'));
-      for (const g of Object.keys(remote)) for (const [key, v] of Object.entries(remote[g] || {})) {
-        if (g === 'best' || g === 'prest' || g === 'mig') { (P[g] ||= {})[key] = Math.max(P[g][key] || 0, +v || 0); continue; }
-        const l = (P[g] ||= {})[key] || {}; P[g][key] = { s: Math.max(l.s|0, v.s|0), r: Math.max(l.r|0, v.r|0), x: Math.max(l.x|0, v.x|0), l: l.l || v.l };
-      }
+      mergeProgress(JSON.parse(snap.data().json || '{}'));
     }
     db = d; uid = id; $('savenote').textContent = 'Progress is saved to your Claude account, so it follows you between devices.';
     save(); renderProgress(); paint();
