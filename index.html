@@ -210,7 +210,13 @@ label.opt{display:flex;gap:8px;align-items:center;font-size:15px;margin:10px 0 0
 label.opt input{width:20px;height:20px;accent-color:var(--pink)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 footer{padding:0 max(16px,calc(50% - 680px)) 28px;color:var(--mute);font-size:13px}
-@media(max-width:900px){.info.open{position:fixed;left:8px;right:8px;bottom:8px;max-height:70vh;overflow:auto;z-index:5;box-shadow:0 -4px 24px rgba(0,0,0,.25)}}
+@media(max-width:900px){
+  main>section,main>aside{display:contents}
+  #chips{order:0}#mapbox{order:1;height:min(62vh,620px);min-height:320px}#info{order:2}#quizcard,#learncard{order:3}#wikibox{order:4;margin-top:0}aside>.card:last-child{order:5}
+  .info .flag{max-height:120px;width:auto;max-width:100%}
+}
+.peek{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;font-size:14px;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none}
+@media(max-width:900px){.peek.on{display:block}}
 </style>
 </head>
 <body>
@@ -271,6 +277,7 @@ footer{padding:0 max(16px,calc(50% - 680px)) 28px;color:var(--mute);font-size:13
       </div>
       <div class="flash" id="flash" hidden></div>
       <div class="tip" id="tip"></div>
+      <button class="peek" id="peek" type="button">See details ↓</button>
     </div>
     <div class="card wikicard" id="wikibox" hidden></div>
   </section>
@@ -1129,7 +1136,7 @@ function onPick(id) {
 }
 const fmt = n => n == null ? '—' : n.toLocaleString('en-US');
 function showInfo(id) {
-  const box = $('info'); box.hidden = false; box.classList.add('open');
+  const box = $('info'); box.hidden = false; box.classList.add('open'); peekShow();
   const key = S.kind === 'countries' || S.kind === 'globe' ? id : S.kind === 'states' ? 's:' + id : 'w:' + id;
   const wk = wiki[key];
   const wikiTitle = wk?.title || nameOf(id);
@@ -1222,7 +1229,14 @@ function showInfo(id) {
   if (cp) fetch(`capitals/${id}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('capimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
   if (innerWidth > 900) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-function closeInfo() { S.sel = null; $('info').hidden = true; $('wikibox').hidden = true; $('info').classList.remove('open'); paint(); }
+function peekShow() {
+  if (!matchMedia('(max-width:900px)').matches) return;
+  const r = $('info').getBoundingClientRect();
+  $('peek').classList.toggle('on', r.top > innerHeight - 60);
+}
+$('peek').onclick = () => { $('peek').classList.remove('on'); $('info').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+addEventListener('scroll', () => { if ($('peek').classList.contains('on') && $('info').getBoundingClientRect().top < innerHeight - 60) $('peek').classList.remove('on'); }, { passive: true });
+function closeInfo() { $('peek').classList.remove('on'); S.sel = null; $('info').hidden = true; $('wikibox').hidden = true; $('info').classList.remove('open'); paint(); }
 
 // ---------- learn (word bank, drag onto the map) ----------
 let L = null;
