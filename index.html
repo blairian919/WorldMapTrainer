@@ -208,7 +208,7 @@ aside{display:flex;flex-direction:column;gap:16px}
 .wiki p{margin:0 0 8px}
 .culh{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .hc p{margin:0 0 10px;line-height:1.55}.hc sup{font-size:10px;color:var(--mute);margin-left:1px}.hcsrc{font-size:12px;color:var(--mute);margin:6px 0 0;padding-left:20px}.hcsrc li{margin:2px 0}.hcmore a{white-space:nowrap}
-.foodh{margin:18px 0 6px;font-size:16px}
+.foodh{margin:18px 0 6px;font-size:16px}.fdtag{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--mute);margin-top:1px}
 .fdsub{margin:10px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.fdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:0 0 8px}.fdcard{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}.fdcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}.fdcard figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.45}.fdname{display:block;font-weight:700;font-size:15px;margin-bottom:3px;color:var(--ink);text-decoration:none}.fdname:hover{text-decoration:underline}.fdcard small{display:block;margin-top:6px;font-size:10.5px;color:var(--mute)}.fdcard small a{color:inherit}.fdplain{margin:2px 0 8px;font-size:14px}
 .say{display:block;color:var(--mute);font-size:14px;line-height:1.5;margin:-2px 0 10px}.say-en,.say-loc{display:block}.say b{color:var(--ink);font-weight:700}
 .say .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Segoe UI","Lucida Grande",sans-serif}
@@ -1422,16 +1422,17 @@ function showInfo(id, pick) {
   const cp = (S.kind === 'countries' || S.kind === 'globe') && capInfo ? capInfo[id] : null;
   const ph = cp ? `<figure class="cap"><img id="capimg" alt="${esc(cp.city)}"><figcaption><b>${esc(cp.city)}</b>, the capital${cp.credit ? `<br>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cp.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}</figcaption></figure>` : '';
   wb.innerHTML = `<h2>About ${esc(nameOf(id))}</h2><div class="about">${ph}<div>${wikiHTML || '<p class="note">No Wikipedia summary for this one yet.</p>'}${link}</div></div>`;
-  const hc0 = (S.kind === 'countries' || S.kind === 'globe') ? hist[id] : null;
+  const hc0 = key.startsWith('w:') ? null : hist[key];
   const hc = hc0 && (hc0.p.length || hc0.m.length) ? hc0 : null;
   const cu = key.startsWith('w:') ? null : culture[key], cf = (S.kind === 'countries' || S.kind === 'globe') ? cultFB[id] : null;
   const fd = key.startsWith('w:') ? null : foods[key];
+  const cite = p => '<p>' + p.map(([t, n], i) => esc(t) + (i === p.length - 1 || p[i + 1][1] !== n ? `<sup title="${esc(hc.s[n - 1].t)}">[${n}]</sup>` : '')).join(' ') + '</p>';
   if (hc || cu?.extract || cf || fd) {
     let h = `<h2 class="culh">${hc ? 'History and culture' : 'Culture'}</h2>`;
     const fig = cu?.img ? `<figure class="cap"><img id="culimg" alt="Culture of ${esc(nameOf(id))}"><figcaption>Photo: ${esc(cu.img.credit)}${cu.img.license ? ' (' + esc(cu.img.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cu.img.file)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : '';
     const said = hc ? hc.p.flat().map(x => x[0]).join(' ') : '';
     if (hc) {
-      const ps = hc.p.map(p => '<p>' + p.map(([t, n], i) => esc(t) + (i === p.length - 1 || p[i + 1][1] !== n ? `<sup title="${esc(hc.s[n - 1].t)}">[${n}]</sup>` : '')).join(' ') + '</p>').join('');
+      const ps = hc.p.map(cite).join('');
       h += `<div class="about">${fig}<div class="hc">${ps || '<p class="note">None of the approved sources has history or culture writing about this place.</p>'}</div></div>`;
     } else if (cu?.extract) {
       const [art, sec] = cu.title.split('#');
@@ -1443,7 +1444,7 @@ function showInfo(id, pick) {
         ['UNESCO World Heritage Sites', !said.includes('UNESCO World Heritage Site') && cf.heritage && (cf.heritage + (cf.sites?.length ? '. Including: ' + cf.sites.join('; ') : ''))]].filter(r => r[1]);
       if (rows.length) h += `<dl class="facts cult">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="src">${hc ? 'National symbols and holidays' : 'Culture facts'}: CIA World Factbook (2025–26 data).</p>`;
     }
-    if (fd) {
+    if (fd || hc?.f?.length) {
       const st = key.startsWith('s:');
       const wl = t => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
       const grp = (lab, arr) => {
@@ -1451,10 +1452,10 @@ function showInfo(id, pick) {
         const wc = arr.filter(n => fcards[n]), pl = arr.filter(n => !fcards[n]);
         return `<h4 class="fdsub">${lab}</h4>` + (wc.length ? `<div class="fdgrid">${wc.map(n => { const c = fcards[n];
           const pf = pronFor('f', n), clips = sayClips(pf);
-          return `<figure class="fdcard">${c.i ? `<img data-food="${c.i}" alt="">` : ''}<figcaption><a class="fdname" href="${wl(c.a)}" target="_blank" rel="noopener">${esc(n)}</a>${sayHTML(pf, n, 'card')}${c.d ? `<span>${esc(c.d)}</span>` : ''}${c.c ? `<small>Photo: ${esc(c.c[0])}${c.c[1] ? ', ' + esc(c.c[1]) : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.c[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''}${clips.map(h => { const a = pron.a[h]; return a ? `<small>Audio: ${esc(a[0])}, ${esc(a[1])}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''; }).join('')}</figcaption></figure>`; }).join('')}</div>` : '') +
+          return `<figure class="fdcard">${c.i ? `<img data-food="${c.i}" alt="">` : ''}<figcaption><a class="fdname" href="${wl(c.a)}" target="_blank" rel="noopener">${esc(st ? n.replace(/\s*\([^()]*\)$/, '') : n)}</a>${st && / \(([^()]*)\)$/.test(n) ? `<em class="fdtag">State ${esc(n.match(/ \(([^()]*)\)$/)[1])}</em>` : ''}${sayHTML(pf, n, 'card')}${c.d ? `<span>${esc(c.d)}</span>` : ''}${c.c ? `<small>Photo: ${esc(c.c[0])}${c.c[1] ? ', ' + esc(c.c[1]) : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.c[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''}${clips.map(h => { const a = pron.a[h]; return a ? `<small>Audio: ${esc(a[0])}, ${esc(a[1])}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''; }).join('')}</figcaption></figure>`; }).join('')}</div>` : '') +
           (pl.length ? `<p class="fdplain">${wc.length ? 'Also: ' : ''}${esc(pl.join(', '))}</p>` : '');
       };
-      h += `<h3 class="foodh">Food and drink</h3>${grp(st ? 'Official state foods' : 'Popular dishes', fd.food)}${grp(st ? 'Official state drinks' : 'Popular drinks', fd.drink)}<p class="src">Dishes and drinks: Wikipedia, ${st ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}. Each description is the opening of the dish's Wikipedia article (linked from its name), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photos are from Wikimedia Commons, credited on each card. Pronunciations come from the same Wikipedia articles (see the <a href="https://en.wikipedia.org/wiki/Help:IPA" target="_blank" rel="noopener">IPA key</a>), and audio clips from Wikimedia Commons.</p>`;
+      h += `<h3 class="foodh">Food and drink</h3>${hc?.f?.length ? `<div class="hc">${hc.f.map(cite).join('')}</div>` : ''}${fd ? `${grp(st ? 'Official state foods' : 'Popular dishes', fd.food)}${grp(st ? 'Official state drinks' : 'Popular drinks', fd.drink)}<p class="src">Dishes and drinks: Wikipedia, ${st ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}. Each description is the opening of the dish's Wikipedia article (linked from its name), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photos are from Wikimedia Commons, credited on each card. Pronunciations come from the same Wikipedia articles (see the <a href="https://en.wikipedia.org/wiki/Help:IPA" target="_blank" rel="noopener">IPA key</a>), and audio clips from Wikimedia Commons.</p>` : ''}`;
     }
     if (hc) {
       if (hc.s.length) h += `<h3 class="foodh">Sources</h3><ol class="hcsrc">${hc.s.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>, ${esc(x.l)}${x.n ? '. ' + esc(x.n) : ''}</li>`).join('')}</ol><p class="src">Sentences are quoted from the sources above, some lightly shortened. Wikipedia text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`;

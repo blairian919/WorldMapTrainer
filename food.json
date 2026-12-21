@@ -2046,7 +2046,7 @@
 "s:MA": {
 "food": [
 "Muffin",
-"Baked (bean)",
+"Baked beans (bean)",
 "Cranberry",
 "Boston cream pie (dessert)",
 "Chocolate chip cookie",
@@ -2268,8 +2268,7 @@
 ],
 "drink": [
 "Milk",
-"Brandy old fashioned",
-"District of Columbia"
+"Brandy old fashioned"
 ]
 },
 "s:AZ": {
