@@ -142,6 +142,8 @@ body.fullmap #info:not([hidden]) ~ #quizcard:not([hidden]){display:none}
 .fcard{position:relative;width:min(100%,520px);aspect-ratio:4/3;max-height:52vh;border:0;padding:0;background:none;perspective:1200px}
 .fcard .face{position:absolute;inset:0;border-radius:22px;background:var(--bg);box-shadow:0 6px 24px rgba(31,42,58,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px;backface-visibility:hidden;transition:transform .45s}
 .fcard .front img{width:88%;max-height:78%;object-fit:contain;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.fcard .front b{font-size:clamp(26px,4.4vw,40px);line-height:1.1;text-align:center}.fcard .front span{color:var(--mute)}
+.fcard .back .capph{width:100%;height:46%;object-fit:cover;border-radius:12px;box-shadow:none;margin-bottom:4px}.fcard .back small{font-size:11px;color:var(--mute)}
 .fcard .front em{font-style:normal;font-size:13px;color:var(--mute);margin-top:8px}
 .fcard .back{transform:rotateY(180deg)}
 .fcard .back img{height:34%;border-radius:4px;box-shadow:0 0 0 1px var(--line);margin-bottom:6px}
@@ -255,6 +257,7 @@ footer{padding:0 max(16px,calc(50% - 680px)) 28px;color:var(--mute);font-size:13
         <button id="m-learn" aria-pressed="false">Learn</button>
         <button id="m-quiz" aria-pressed="false">Quiz</button>
         <button id="m-flash" aria-pressed="false">Flag cards</button>
+        <button id="m-capcards" aria-pressed="false">Capital cards</button>
         <button id="m-extreme" aria-pressed="false" hidden>Extreme quiz</button>
       </div>
       <div class="seg"><button id="palbtn" aria-haspopup="dialog"><span class="swt" id="palswt"></span>Colors</button></div>
@@ -339,9 +342,10 @@ const qt = () => S.kind === 'water' || (S.qtype === 'leader' && S.mode !== 'quiz
 // the country's leader for the Leaders quiz: head of government, or head of state where there is no separate one
 const leaderText = c => { if (!c) return ''; const t = c.hog && !/Council|Commission/.test(c.hog) ? c.hog : c.hos; return (t || '').split(';')[0].replace(/\s*\((since|for the period)[^)]*\)/g, '').trim(); };
 const leaderOf = id => S.kind === 'states' ? (ST[id]?.gov ? 'Governor ' + ST[id].gov : '') : leaderText(C[id]);
-const fcKey = () => S.kind === 'states' ? 'sfc' : 'cfc';
+const isCards = () => S.mode === 'flash' || S.mode === 'capcards';
+const fcKey = () => S.mode === 'capcards' ? (S.kind === 'states' ? 'scc' : 'ccc') : (S.kind === 'states' ? 'sfc' : 'cfc');
 const fkey = id => S.kind === 'states' ? 's:' + id : id;
-const pkey = () => S.mode === 'flash' ? fcKey() : KL[S.kind] + (S.mode === 'quiz' && qt() !== 'place' ? qt() : '');
+const pkey = () => isCards() ? fcKey() : KL[S.kind] + (S.mode === 'quiz' && qt() !== 'place' ? qt() : '');
 let tinyT, C, ST, world, water, usmap, flags = null, wiki = {}, P = { c: {}, w: {} };
 let zoomer, gRoot, k = 1;
 
@@ -485,7 +489,7 @@ function members(g, cont) {
   if (S.kind === 'states') return Object.values(ST).filter(x => inSt(x.id, g) && !((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'leader' && !x.gov)).map(x => x.id);
   if (S.kind === 'water') return waterFeats.filter(f => f.properties.type === g && (!cont || cont === 'All' || f.properties.cont === cont)).map(f => f.id);
   let list = Object.values(C).filter(c => c.region === g);
-  if ((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'capital') list = list.filter(c => c.capital.length);
+  if (((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'capital') || S.mode === 'capcards') list = list.filter(c => c.capital.length);
   if ((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'leader') list = list.filter(c => S.kind === 'states' ? c.gov : c.independent && leaderText(c));
   // flag quizzes and cards skip places that fly another place's flag (e.g. Réunion uses France's) or have none
   if (((S.mode === 'quiz' || S.mode === 'learn') && qt() === 'flag') || S.mode === 'flash') list = list.filter(c => !('flagOf' in c));
@@ -496,7 +500,7 @@ function buildTabs() {
   if (gl && !['explore', 'extreme'].includes(S.mode)) S.mode = 'explore';
   if (!gl && S.mode === 'extreme') S.mode = 'explore';
   if (!gl) X = null;
-  ['m-learn', 'm-quiz', 'm-flash'].forEach(i => $(i).hidden = gl); $('m-extreme').hidden = !gl;
+  ['m-learn', 'm-quiz', 'm-flash', 'm-capcards'].forEach(i => $(i).hidden = gl); $('m-extreme').hidden = !gl;
   $('k-globe').setAttribute('aria-pressed', gl); $('m-extreme').setAttribute('aria-pressed', S.mode === 'extreme');
   $('k-countries').setAttribute('aria-pressed', S.kind === 'countries');
   $('k-water').setAttribute('aria-pressed', S.kind === 'water');
@@ -506,7 +510,8 @@ function buildTabs() {
   $('m-quiz').setAttribute('aria-pressed', S.mode === 'quiz');
   $('m-learn').setAttribute('aria-pressed', S.mode === 'learn');
   $('m-flash').setAttribute('aria-pressed', S.mode === 'flash');
-  const fl = S.mode === 'flash';
+  $('m-capcards').setAttribute('aria-pressed', S.mode === 'capcards');
+  const fl = isCards();
   $('flash').hidden = !fl; $('map').style.visibility = fl ? 'hidden' : ''; document.querySelector('.zoom').hidden = fl;
   $('tabs').innerHTML = groups().map(g => (S.kind === 'states' && g === 'Northeast' ? '<span class="tabsep">By Census region</span>' : '') + `<button data-g="${esc(g)}" class="${S.kind === 'states' && g !== ALLST ? 'sub' : ''}" aria-pressed="${g === current()}">${esc(g)}<small>${members(g).length}</small></button>`).join('');
   $('progtitle').textContent = gl ? 'Extreme quiz' : S.kind === 'water' ? 'Progress by type' : 'Progress by region';
@@ -525,12 +530,13 @@ $('tabs').addEventListener('click', e => {
 $('k-globe').onclick = () => { S.kind = 'globe'; history.replaceState(null, '', '#globe'); closeInfo(); buildTabs(); };
 $('m-extreme').onclick = () => { S.mode = 'extreme'; closeInfo(); buildTabs(); };
 $('k-countries').onclick = () => { S.kind = 'countries'; history.replaceState(null, '', '#countries'); closeInfo(); buildTabs(); };
-$('k-water').onclick = () => { S.kind = 'water'; if (S.mode === 'flash') S.mode = 'explore'; history.replaceState(null, '', '#water'); closeInfo(); buildTabs(); };
+$('k-water').onclick = () => { S.kind = 'water'; if (isCards()) S.mode = 'explore'; history.replaceState(null, '', '#water'); closeInfo(); buildTabs(); };
 $('k-states').onclick = () => { S.kind = 'states'; history.replaceState(null, '', '#states'); closeInfo(); buildTabs(); };
 $('m-explore').onclick = () => { S.mode = 'explore'; Q = null; buildTabs(); };
 $('m-learn').onclick = () => { S.mode = 'learn'; Q = null; closeInfo(); buildTabs(); };
 $('m-quiz').onclick = () => { S.mode = 'quiz'; closeInfo(); buildTabs(); };
 $('m-flash').onclick = () => { S.mode = 'flash'; if (S.kind === 'water') S.kind = 'countries'; Q = null; closeInfo(); buildTabs(); };
+$('m-capcards').onclick = () => { S.mode = 'capcards'; if (S.kind === 'water') S.kind = 'countries'; Q = null; closeInfo(); buildTabs(); };
 
 
 // ---------- color schemes (A Dictionary of Color Combinations) ----------
@@ -760,7 +766,7 @@ const STEPS = {
   hello: { t: 'Welcome!', h: '<p>This tour shows you how to use the site. Click <b>Next</b> to go on, or <b>Back</b> to go back. You can also use the arrow keys.</p><p>Click <b>Close</b> or press Esc to stop at any time.</p>', go: () => tourReset() },
   helloFull: { t: 'Welcome!', h: '<p>This tour shows you everything the site can do. Click <b>Next</b> to go on, or <b>Back</b> to go back. You can also use the arrow keys.</p><p>Click <b>Close</b> or press Esc to stop at any time.</p>', go: () => tourReset() },
   kinds: { sel: '.seg[aria-label="What to learn"]', t: '1. Pick what to study', h: '<p>These buttons choose what is on the map:</p><ul><li><b>Countries &amp; territories</b>: every country and territory in the world</li><li><b>US states</b>: the 50 states</li><li><b>Bodies of water</b>: oceans, seas, lakes and rivers (you can also pick a continent for lakes and rivers)</li><li><b>Globe</b>: the whole world on a globe you can spin</li></ul>' },
-  modes: { sel: '.seg[aria-label="Mode"]', t: '2. Pick how to study', h: '<ul><li><b>Explore</b>: click on the map to read about each place.</li><li><b>Learn</b>: practice by dragging names onto the map.</li><li><b>Quiz</b>: test yourself on a blank map.</li><li><b>Flag cards</b>: flashcards for learning flags.</li></ul>' },
+  modes: { sel: '.seg[aria-label="Mode"]', t: '2. Pick how to study', h: '<ul><li><b>Explore</b>: click on the map to read about each place.</li><li><b>Learn</b>: practice by dragging names onto the map.</li><li><b>Quiz</b>: test yourself on a blank map.</li><li><b>Flag cards</b>: flashcards for learning flags.</li><li><b>Capital cards</b>: flashcards for learning capitals.</li></ul>' },
   tabs: { sel: '#tabs', t: '3. Pick a region', h: '<p>These tabs choose which part of the world to work on, like Africa or Europe. The number shows how many places are in it.</p><p>The map, the quizzes and your progress all follow the region you pick.</p>' },
   map: { sel: '#mapbox', t: 'Using the map', h: '<ul><li><b>Click</b> a place to see facts about it.</li><li><b>Drag</b> the map to move it.</li><li><b>Scroll</b> or <b>double-click</b> to zoom in. Hold Shift and double-click to zoom out.</li><li>The <b>+</b>, <b>−</b> and <b>⟲</b> buttons zoom in, zoom out and reset the map.</li><li>The <b>⛶</b> button (or the <b>F</b> key) makes the map fill the screen. Press <b>✕</b> or Esc to go back.</li><li>Very small places show as circles so they are easy to click.</li></ul>' },
   info: { sel: '#info', t: 'Facts about a place', h: '<p>When you click a place, its facts appear here. You will see its flag, capital, population, leaders, type of government, the year it was founded, and much more.</p>', go: () => { hlOff(); if (S.sel !== 'FR') onPick('FR'); } },
@@ -769,7 +775,7 @@ const STEPS = {
   learn: { sel: '#learncard', t: 'Learn mode', h: '<p>Learn mode is for practice. Pick names, capitals, flags or leaders.</p><ul><li><b>Drag</b> each one from the list onto the right place on the map, or <b>click</b> a name and then click the place.</li><li>Places you get right change color and show their name.</li><li>If you miss 3 times, the answer is filled in for you in a <b>different color</b>, so you can see which ones to practice.</li></ul><p>Learn mode does not change your scores.</p>', go: () => { hlOff(); closeInfo(); $('m-learn').click(); } },
   quiz: { sel: '#quizcard', t: 'Quiz mode', h: '<p>Quiz mode tests you on a blank map. First pick a quiz type: <b>names</b>, <b>capitals</b>, <b>flags</b> or <b>leaders</b>. Then click the place that matches the question at the top of the map.</p><ul><li>You get 3 tries for each question. After that, the map shows you the answer and keeps it in a <b>different color</b> from the ones you got right.</li><li><b>Only ones I haven\'t learned</b> quizzes you on just the places you missed. It is extra practice and does not change your scores.</li><li>Tip: press <b>F</b> to take the quiz in full screen.</li></ul>', go: () => $('m-quiz').click() },
   flash: { sel: '#mapbox', t: 'Flag cards', h: '<p>Flashcards help you learn flags, one continent at a time. Click a card (or press Space) to flip it and see the answer.</p><p>Then click <b>I know it</b> or <b>Still learning</b>. You can choose to study only the flags you are still learning. Use the arrow keys to move between cards.</p>', go: () => $('m-flash').click() },
-  prog: { sel: '#prog', t: 'Your progress', h: '<p>Each region has 3 bars: <b>names</b>, <b>capitals</b> and <b>flags</b>. Each bar shows your best quiz score. Only answers you get right on the first try count.</p><p>Fill all 3 bars to 100% to earn a <b>star</b> for that region. Then the bars start over so you can earn another star. Click a bar to start that quiz.</p>', go: () => { closeInfo(); if (S.mode === 'flash') $('m-explore').click(); } },
+  prog: { sel: '#prog', t: 'Your progress', h: '<p>Each region has 3 bars: <b>names</b>, <b>capitals</b> and <b>flags</b>. Each bar shows your best quiz score. Only answers you get right on the first try count.</p><p>Fill all 3 bars to 100% to earn a <b>star</b> for that region. Then the bars start over so you can earn another star. Click a bar to start that quiz.</p>', go: () => { closeInfo(); if (isCards()) $('m-explore').click(); } },
   globe: { sel: '#mapbox', t: 'The globe', h: '<p>The <b>Globe</b> shows the whole world at once. Drag it to spin it, and scroll to zoom. Click a country to see its facts, just like on the flat map.</p>', go: () => $('k-globe').click() },
   extreme: { sel: '#m-extreme', t: 'Extreme quiz', h: '<p>This is the hardest challenge. It mixes every kind of question on the site: countries, capitals, flags, US states and bodies of water.</p><p>Pick how many questions you want: 25, 50, 100 or all of them. Your best score is saved.</p>' },
   colors: { sel: '#palbtn', t: 'Change the colors', h: '<p>Click <b>Colors</b> to pick a new color scheme for the whole site. There are 348 to choose from, and the site remembers your choice.</p>' },
@@ -851,11 +857,13 @@ function startFlash(onlyLearning) {
   let ids = members(current()).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   if (onlyLearning) { const left = ids.filter(id => !got(fcKey(), id)?.l); if (left.length) ids = left; }
   F = { list: ids, i: 0, flip: false, only: !!onlyLearning };
+  if (S.mode === 'capcards') { renderFlash(); return; }
   $('flash').innerHTML = '<p class="note">Loading flags…</p>';
   loadFlags().then(renderFlash).catch(() => { $('flash').innerHTML = '<p class="note">Could not load the flags. Try reloading.</p>'; });
 }
 function renderFlash() {
-  if (!F || S.mode !== 'flash') return;
+  if (!F || !isCards()) return;
+  if (S.mode === 'capcards') return renderCapCard();
   const id = F.list[F.i], st = S.kind === 'states', c = st ? { name: ST[id].name, capital: [ST[id].capital], region: ST[id].region + ' region' } : C[id], known = F.list.filter(x => got(fcKey(), x)?.l).length, isK = !!got(fcKey(), id)?.l;
   $('flash').innerHTML = `<div class="fc-top"><span>${esc(current())}: card ${F.i + 1} of ${F.list.length}${F.only ? ' (still learning)' : ''}</span><span>${known} known</span></div>
     <button class="fcard${F.flip ? ' flip' : ''}" id="fcard" aria-label="${F.flip ? esc(c.name) + '. Click to show the flag only' : 'Flag card. Click to reveal the ' + (st ? 'state' : 'country')}">
@@ -878,6 +886,31 @@ function renderFlash() {
   $('fonly').onclick = () => startFlash(true);
   $('fall').onclick = () => startFlash(false);
 }
+function renderCapCard() {
+  const id = F.list[F.i], st = S.kind === 'states', c = st ? { name: ST[id].name, capital: [ST[id].capital], region: ST[id].region + ' region' } : C[id], known = F.list.filter(x => got(fcKey(), x)?.l).length, isK = !!got(fcKey(), id)?.l;
+  const cp = !st && capInfo ? capInfo[id] : null, caps = c.capital.join(' / ');
+  $('flash').innerHTML = `<div class="fc-top"><span>${esc(current())}: card ${F.i + 1} of ${F.list.length}${F.only ? ' (still learning)' : ''}</span><span>${known} known</span></div>
+    <button class="fcard${F.flip ? ' flip' : ''}" id="fcard" aria-label="${F.flip ? 'The capital of ' + esc(c.name) + ' is ' + esc(caps) + '. Click to hide it' : 'Capital card for ' + esc(c.name) + '. Click to reveal the capital'}">
+      <span class="face front"><b>${esc(c.name)}</b><span>${esc(c.subregion || c.region)}</span><em>What is the capital? Click or press space to flip</em></span>
+      <span class="face back">${cp ? '<img class="capph" id="fcph" alt="">' : ''}<b>${esc(caps)}</b><span>${c.capital.length > 1 ? 'Capitals' : 'Capital'} of ${esc(c.name)}</span>${cp?.credit ? `<small>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, Wikimedia Commons</small>` : ''}${isK ? '<i>Known</i>' : ''}</span>
+    </button>
+    <div class="fc-ctl">
+      <button class="btn alt" id="fprev" aria-label="Previous card">‹</button>
+      <button class="btn alt" id="flearn">Still learning</button>
+      <button class="btn" id="fknow">I know it</button>
+      <button class="btn alt" id="fnext" aria-label="Next card">›</button>
+    </div>
+    <div class="fc-ctl small"><button class="btn alt" id="fshuf">Shuffle</button><button class="btn alt" id="fonly">Only ones I'm still learning</button><button class="btn alt" id="fall">All capitals</button></div>`;
+  $('fcard').onclick = () => { F.flip = !F.flip; renderFlash(); $('fcard').focus(); };
+  $('fprev').onclick = () => go(-1);
+  $('fnext').onclick = () => go(1);
+  $('fknow').onclick = () => mark(1);
+  $('flearn').onclick = () => mark(0);
+  $('fshuf').onclick = () => { F.list = d3.shuffle(F.list.slice()); F.i = 0; F.flip = false; renderFlash(); };
+  $('fonly').onclick = () => startFlash(true);
+  $('fall').onclick = () => startFlash(false);
+  if (cp) fetch(`capitals/${id}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('fcph'); if (b && im && F.list[F.i] === id) im.src = URL.createObjectURL(b); else if (im && !b) im.remove(); }).catch(() => {});
+}
 function go(d) { F.i = (F.i + d + F.list.length) % F.list.length; F.flip = false; renderFlash(); }
 function mark(v) { const r = rec(fcKey(), F.list[F.i]); r.l = v; r.s = 1; save(); renderProgress(); go(1); }
 // Full screen map: fills the window (CSS), and uses the browser's full screen where allowed.
@@ -895,7 +928,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.target.isContentEditable) { setFull(!document.body.classList.contains('fullmap')); return; }
 });
 addEventListener('keydown', e => {
-  if (S.mode !== 'flash' || !F || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!isCards() || !F || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ' && e.target.id !== 'fcard' && e.target.tagName !== 'BUTTON') { e.preventDefault(); F.flip = !F.flip; renderFlash(); }
   else if (e.key === ' ' && e.target.id === 'fcard') { /* button click handles it */ }
