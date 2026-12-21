@@ -208,6 +208,13 @@ aside{display:flex;flex-direction:column;gap:16px}
 .hc p{margin:0 0 10px;line-height:1.55}.hc sup{font-size:10px;color:var(--mute);margin-left:1px}.hcsrc{font-size:12px;color:var(--mute);margin:6px 0 0;padding-left:20px}.hcsrc li{margin:2px 0}.hcmore a{white-space:nowrap}
 .foodh{margin:18px 0 6px;font-size:16px}
 .fdsub{margin:10px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.fdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:0 0 8px}.fdcard{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}.fdcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}.fdcard figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.45}.fdname{display:block;font-weight:700;font-size:15px;margin-bottom:3px;color:var(--ink);text-decoration:none}.fdname:hover{text-decoration:underline}.fdcard small{display:block;margin-top:6px;font-size:10.5px;color:var(--mute)}.fdcard small a{color:inherit}.fdplain{margin:2px 0 8px;font-size:14px}
+.say{display:block;color:var(--mute);font-size:14px;line-height:1.5;margin:-2px 0 10px}.say-en,.say-loc{display:block}.say b{color:var(--ink);font-weight:700}
+.say .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Segoe UI","Lucida Grande",sans-serif}
+.say-card{font-size:13px;margin:0 0 4px}.fcard .face .say{color:var(--mute);text-align:center;margin:2px 0}.fcard .face .say b{font-size:15px}
+.say-tiny{display:inline;margin:0;font-size:13px;font-weight:400}.say-tiny .say-en,.say-tiny .say-loc{display:inline}.say-tiny b{font-weight:600}
+.play{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 0 0 6px;border-radius:50%;background:var(--blue);vertical-align:-7px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.play::before{content:"";width:0;height:0;margin-left:2px;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff}
+.play:hover{filter:brightness(1.15)}.play.on{background:var(--pink)}.play:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .info a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);font-size:20px}
 .btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pink);color:var(--on-pink,#fff);font-weight:700}
@@ -445,6 +452,41 @@ getJSON('food.json').then(f => { foods = f; if (S.sel) showInfo(S.sel); }).catch
 let fcards = {};
 // Claude version only: food photos are stored as artifact assets, listed in foodassets.json (hash -> asset id).
 const fassetsP = /^(www\.)?worldmaptrainer\.com$/.test(location.hostname) ? Promise.resolve({}) : getJSON('foodassets.json').catch(() => ({}));
+// Pronunciation guide: respellings and IPA from each place's or dish's Wikipedia article, audio clips from Wikimedia Commons.
+// pron.json: p = {article: {s respelling, i English IPA, w the word it covers, a [audio], l language, n native name, li local IPA, la audio, t article}},
+// k = place key -> article, c = "XX|Capital" -> article, f = food name -> article, a = audio id -> [author, licence, Commons file].
+let pron = { p: {}, k: {}, c: {}, f: {}, a: {} }, passets = {};
+getJSON('pron.json').then(x => { pron = x; if (S.sel) showInfo(S.sel); if (F && isCards()) renderFlash(); }).catch(() => {});
+// Claude version only: the clips are artifact assets, listed in pronassets.json (audio id -> asset id).
+if (!/^(www\.)?worldmaptrainer\.com$/.test(location.hostname)) getJSON('pronassets.json').then(x => { passets = x; }).catch(() => {});
+const pronFor = (map, key) => { const t = pron[map]?.[key]; return t ? pron.p[t] : null; };
+const audCredit = h => { const a = pron.a[h]; return a ? `${a[0]} (${a[1]}), Wikimedia Commons` : ''; };
+const playBtn = (h, what) => h ? `<span class="play" role="button" tabindex="0" data-aud="${esc(h)}" title="Listen. Audio: ${esc(audCredit(h))}" aria-label="Listen: ${esc(what)}"></span>` : '';
+// mode: 'full' (info header), 'card' (food cards, flashcards), 'tiny' (one line next to a capital)
+function sayHTML(e, name, mode = 'full') {
+  if (!e) return '';
+  const en = e.s || e.i, parts = [];
+  if (en) parts.push(`<span class="say-en">${mode === 'full' ? '<span class="say-l">Say it: </span>' : ''}${e.w && e.w !== name ? `“${esc(e.w)}”: ` : ''}<b>${esc(en)}</b>${e.s && e.i && mode === 'full' ? ` <span class="ipa">${esc(e.i)}</span>` : ''}${(e.a || []).map((x, j) => playBtn(x, name + (e.a.length > 1 ? ', part ' + (j + 1) : ''))).join('')}</span>`);
+  if (e.li && (mode !== 'tiny' || !en)) parts.push(`<span class="say-loc">In ${esc(e.l)}: ${e.n ? esc(e.n) + ' ' : ''}<span class="ipa">${esc(e.li)}</span>${playBtn(e.la, name + ' in ' + e.l)}</span>`);
+  return parts.length ? `<span class="say say-${mode}">${parts.join('')}</span>` : '';
+}
+const sayClips = (...es) => es.flatMap(e => e ? [...(e.a || []), ...(e.la ? [e.la] : [])] : []);
+const pronSrc = es => {
+  es = es.filter(Boolean); if (!es.length) return '';
+  const clips = [...new Set(sayClips(...es))];
+  return `<p class="src">Pronunciation: Wikipedia (<a href="https://en.wikipedia.org/wiki/Help:Pronunciation_respelling_key" target="_blank" rel="noopener">respelling key</a>, <a href="https://en.wikipedia.org/wiki/Help:IPA" target="_blank" rel="noopener">IPA key</a>), CC BY-SA 4.0.${clips.length ? ' Audio: ' + clips.map(h => { const a = pron.a[h]; return a ? `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(a[2])}</a> by ${esc(a[0])} (${esc(a[1])})` : ''; }).filter(Boolean).join('; ') + ', Wikimedia Commons.' : ''}</p>`;
+};
+let audNow = null;
+function playAud(el) {
+  const h = el.dataset.aud, src = passets[h] ? '/_blob/' + passets[h] : `pron/${h}.mp3`;
+  if (audNow) { audNow.pause(); audNow.el?.classList.remove('on'); }
+  const a = audNow = new Audio(src); a.el = el; el.classList.add('on');
+  a.onended = a.onerror = () => el.classList.remove('on');
+  a.play()?.catch(() => el.classList.remove('on'));
+}
+// capture phase, so a play button on a flashcard plays the clip without flipping the card
+document.addEventListener('click', e => { const b = e.target.closest?.('.play'); if (!b) return; e.preventDefault(); e.stopPropagation(); playAud(b); }, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('play')) { e.preventDefault(); e.stopPropagation(); playAud(e.target); } }, true);
 getJSON('foodcards.json').then(f => { fcards = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 let hist = {};
 getJSON('history.json').then(h => { hist = h; if (S.sel) showInfo(S.sel); }).catch(() => {});
@@ -873,7 +915,7 @@ function renderFlash() {
   $('flash').innerHTML = `<div class="fc-top"><span>${esc(current())}: card ${F.i + 1} of ${F.list.length}${F.only ? ' (still learning)' : ''}</span><span>${known} known</span></div>
     <button class="fcard${F.flip ? ' flip' : ''}" id="fcard" aria-label="${F.flip ? esc(c.name) + '. Click to show the flag only' : 'Flag card. Click to reveal the ' + (st ? 'state' : 'country')}">
       <span class="face front"><img src="${flagURL(id)}" alt=""><em>Click or press space to flip</em></span>
-      <span class="face back"><img src="${flagURL(id)}" alt=""><b>${esc(c.name)}</b><span>Capital: ${esc(c.capital.join(', ') || 'none')}</span><span>${esc(c.subregion || c.region)}</span>${isK ? '<i>Known</i>' : ''}</span>
+      <span class="face back"><img src="${flagURL(id)}" alt=""><b>${esc(c.name)}</b>${sayHTML(pronFor('k', st ? 's:' + id : id), c.name, 'card')}<span>Capital: ${c.capital.length ? c.capital.map(n => esc(n) + (pronFor('c', `${st ? 's:' : ''}${id}|${n}`) ? ' ' + sayHTML(pronFor('c', `${st ? 's:' : ''}${id}|${n}`), n, 'tiny') : '')).join(', ') : 'none'}</span><span>${esc(c.subregion || c.region)}</span>${isK ? '<i>Known</i>' : ''}</span>
     </button>
     <div class="fc-ctl">
       <button class="btn alt" id="fprev" aria-label="Previous card">‹</button>
@@ -896,8 +938,8 @@ function renderCapCard() {
   const cp = !st && capInfo ? capInfo[id] : null, caps = c.capital.join(' / ');
   $('flash').innerHTML = `<div class="fc-top"><span>${esc(current())}: card ${F.i + 1} of ${F.list.length}${F.only ? ' (still learning)' : ''}</span><span>${known} known</span></div>
     <button class="fcard${F.flip ? ' flip' : ''}" id="fcard" aria-label="${F.flip ? 'The capital of ' + esc(c.name) + ' is ' + esc(caps) + '. Click to hide it' : 'Capital card for ' + esc(c.name) + '. Click to reveal the capital'}">
-      <span class="face front"><b>${esc(c.name)}</b><span>${esc(c.subregion || c.region)}</span><em>What is the capital? Click or press space to flip</em></span>
-      <span class="face back">${cp ? '<img class="capph" id="fcph" alt="">' : ''}<b>${esc(caps)}</b><span>${c.capital.length > 1 ? 'Capitals' : 'Capital'} of ${esc(c.name)}</span>${cp?.credit ? `<small>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, Wikimedia Commons</small>` : ''}${isK ? '<i>Known</i>' : ''}</span>
+      <span class="face front"><b>${esc(c.name)}</b>${sayHTML(pronFor('k', st ? 's:' + id : id), c.name, 'card')}<span>${esc(c.subregion || c.region)}</span><em>What is the capital? Click or press space to flip</em></span>
+      <span class="face back">${cp ? '<img class="capph" id="fcph" alt="">' : ''}<b>${esc(caps)}</b>${c.capital.map(n => sayHTML(pronFor('c', `${st ? 's:' : ''}${id}|${n}`), n, 'card')).join('')}<span>${c.capital.length > 1 ? 'Capitals' : 'Capital'} of ${esc(c.name)}</span>${cp?.credit ? `<small>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, Wikimedia Commons</small>` : ''}${isK ? '<i>Known</i>' : ''}</span>
     </button>
     <div class="fc-ctl">
       <button class="btn alt" id="fprev" aria-label="Previous card">‹</button>
@@ -1276,9 +1318,10 @@ function showInfo(id, pick) {
   const link = `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia</a>`;
   if (S.kind === 'states') {
     const t = ST[id];
-    const rows = [['Capital', t.capital], ['Largest city', t.largest], ['Population', t.pop24 ? fmt(t.pop24) + ' (2024 estimate)' : fmt(t.population) + ' (2020 census)'], ['Counties', t.counties + (t.id === 'LA' ? ' parishes' : t.id === 'AK' ? ' boroughs and census areas' : '')], ['Statehood', `${t.statehood} (state #${t.order})`], ['Governor', t.gov && `${t.gov}${t.party ? ' (' + t.party.replace(/ Party$/, '') + ')' : ''}${t.govSince ? ', since ' + t.govSince : ''}`], ['Nickname', t.nickname], ['Postal code', t.id], ['Region', t.region], ['Median household income', t.inc && '$' + fmt(t.inc)], ['Median age', t.mage && t.mage.toFixed(1) + ' years'], ['Median home value', t.home && '$' + fmt(t.home)], ['Median rent', t.rent && '$' + fmt(t.rent) + ' a month'], ['Homes owned (not rented)', t.own && t.own.toFixed(1) + '%'], ["Adults with a bachelor's degree", t.bach && t.bach.toFixed(1) + '%'], ['Speak a language other than English at home', t.olang && t.olang.toFixed(1) + '%'], ['Below the poverty line', t.pov && t.pov.toFixed(1) + '%'], ['Average commute', t.commute && t.commute.toFixed(1) + ' minutes']];
-    box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(t.name)}" hidden><h2>${esc(t.name)}</h2><p class="off">${esc(wk?.desc || 'U.S. state')}</p>
-      <dl class="facts">${rows.filter(r => r[1]).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${t.inc ? '<p class="src">People, income and housing: U.S. Census Bureau, American Community Survey 2024 (1-year estimates).</p>' : ''}`;
+    const pn = pronFor('k', 's:' + id), pc = pronFor('c', `s:${id}|${t.capital}`);
+    const rows = [['Capital', t.capital, esc(t.capital) + (pc ? ' ' + sayHTML(pc, t.capital, 'tiny') : '')], ['Largest city', t.largest], ['Population', t.pop24 ? fmt(t.pop24) + ' (2024 estimate)' : fmt(t.population) + ' (2020 census)'], ['Counties', t.counties + (t.id === 'LA' ? ' parishes' : t.id === 'AK' ? ' boroughs and census areas' : '')], ['Statehood', `${t.statehood} (state #${t.order})`], ['Governor', t.gov && `${t.gov}${t.party ? ' (' + t.party.replace(/ Party$/, '') + ')' : ''}${t.govSince ? ', since ' + t.govSince : ''}`], ['Nickname', t.nickname], ['Postal code', t.id], ['Region', t.region], ['Median household income', t.inc && '$' + fmt(t.inc)], ['Median age', t.mage && t.mage.toFixed(1) + ' years'], ['Median home value', t.home && '$' + fmt(t.home)], ['Median rent', t.rent && '$' + fmt(t.rent) + ' a month'], ['Homes owned (not rented)', t.own && t.own.toFixed(1) + '%'], ["Adults with a bachelor's degree", t.bach && t.bach.toFixed(1) + '%'], ['Speak a language other than English at home', t.olang && t.olang.toFixed(1) + '%'], ['Below the poverty line', t.pov && t.pov.toFixed(1) + '%'], ['Average commute', t.commute && t.commute.toFixed(1) + ' minutes']];
+    box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(t.name)}" hidden><h2>${esc(t.name)}</h2>${sayHTML(pn, t.name)}<p class="off">${esc(wk?.desc || 'U.S. state')}</p>
+      <dl class="facts">${rows.filter(r => r[1]).map(([a, b, html]) => `<dt>${esc(a)}</dt><dd>${html ?? esc(b)}</dd>`).join('')}</dl>${t.inc ? '<p class="src">People, income and housing: U.S. Census Bureau, American Community Survey 2024 (1-year estimates).</p>' : ''}${pronSrc([pn, pc])}`;
     loadFlags().then(f => {
       const img = $('flagimg'); if (!img || !f['s:' + id] || S.sel !== id) return;
       img.src = flagURL(id); img.hidden = false;
@@ -1298,7 +1341,7 @@ function showInfo(id, pick) {
     const sub = !c.subdiv.total ? (c.cldr || c.sub || c.id === 'SH' ? '—' : 'None listed in ISO 3166-2') : T.length === 1 ? `${c.subdiv.total} ${c.subdiv.total > 1 ? plural(T[0][0]) : T[0][0].toLowerCase()}` : `${c.subdiv.total} (${T.map(([t, n]) => `${n} ${n > 1 ? plural(t) : t.toLowerCase()}`).join(', ')})`;
     const borders = c.borders.map(a => byA3[a]?.name).filter(Boolean);
     const rows = [
-      ['Capital', c.capital.join(', ') || 'None'],
+      ['Capital', c.capital.join(', ') || 'None', c.capital.length ? c.capital.map(n => esc(n) + (pronFor('c', `${id}|${n}`) ? ' ' + sayHTML(pronFor('c', `${id}|${n}`), n, 'tiny') : '')).join(', ') : null],
       ['Population', fmt(c.population)],
       ['Area', c.area ? (c.area < 1 ? c.area : fmt(Math.round(c.area))) + ' km²' : '—'],
       ['States or regions', sub],
@@ -1328,9 +1371,9 @@ function showInfo(id, pick) {
       ['Codes', [c.id, c.a3, c.num].filter(Boolean).join(' · ') + (c.cldr ? ' (Unicode CLDR code)' : c.sub ? ' (ISO 3166-2 code)' : '')],
     ];
     box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(c.name)}" hidden>
-      <h2>${esc(c.name)}</h2><p class="off">${esc(c.official)}</p>
-      <dl class="facts">${rows.filter(r => r[1]).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-      ${c.flagNote ? `<p class="src">${esc(c.flagNote)}</p>` : ''}${c.gov || c.gdp ? '<p class="src">Government and founding date: CIA World Factbook. Leaders: Factbook, updated with 2026 changes from Wikidata. Stats: World Bank (latest year available), or the Factbook where the World Bank has none.</p>' : ''}`;
+      <h2>${esc(c.name)}</h2>${sayHTML(pronFor('k', id), c.name)}<p class="off">${esc(c.official)}</p>
+      <dl class="facts">${rows.filter(r => r[1]).map(([a, b, html]) => `<dt>${esc(a)}</dt><dd>${html ?? esc(b)}</dd>`).join('')}</dl>
+      ${c.flagNote ? `<p class="src">${esc(c.flagNote)}</p>` : ''}${c.gov || c.gdp ? '<p class="src">Government and founding date: CIA World Factbook. Leaders: Factbook, updated with 2026 changes from Wikidata. Stats: World Bank (latest year available), or the Factbook where the World Bank has none.</p>' : ''}${pronSrc([pronFor('k', id), ...c.capital.map(n => pronFor('c', `${id}|${n}`))])}`;
     loadFlags().then(f => {
       const img = $('flagimg'); if (!img || !f[id] || S.sel !== id) return;
       img.src = URL.createObjectURL(new Blob([f[id]], { type: 'image/svg+xml' })); img.hidden = false;
@@ -1369,10 +1412,11 @@ function showInfo(id, pick) {
         if (!arr?.length) return '';
         const wc = arr.filter(n => fcards[n]), pl = arr.filter(n => !fcards[n]);
         return `<h4 class="fdsub">${lab}</h4>` + (wc.length ? `<div class="fdgrid">${wc.map(n => { const c = fcards[n];
-          return `<figure class="fdcard">${c.i ? `<img data-food="${c.i}" alt="">` : ''}<figcaption><a class="fdname" href="${wl(c.a)}" target="_blank" rel="noopener">${esc(n)}</a>${c.d ? `<span>${esc(c.d)}</span>` : ''}${c.c ? `<small>Photo: ${esc(c.c[0])}${c.c[1] ? ', ' + esc(c.c[1]) : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.c[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''}</figcaption></figure>`; }).join('')}</div>` : '') +
+          const pf = pronFor('f', n), clips = sayClips(pf);
+          return `<figure class="fdcard">${c.i ? `<img data-food="${c.i}" alt="">` : ''}<figcaption><a class="fdname" href="${wl(c.a)}" target="_blank" rel="noopener">${esc(n)}</a>${sayHTML(pf, n, 'card')}${c.d ? `<span>${esc(c.d)}</span>` : ''}${c.c ? `<small>Photo: ${esc(c.c[0])}${c.c[1] ? ', ' + esc(c.c[1]) : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.c[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''}${clips.map(h => { const a = pron.a[h]; return a ? `<small>Audio: ${esc(a[0])}, ${esc(a[1])}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''; }).join('')}</figcaption></figure>`; }).join('')}</div>` : '') +
           (pl.length ? `<p class="fdplain">${wc.length ? 'Also: ' : ''}${esc(pl.join(', '))}</p>` : '');
       };
-      h += `<h3 class="foodh">Food and drink</h3>${grp(st ? 'Official state foods' : 'Popular dishes', fd.food)}${grp(st ? 'Official state drinks' : 'Popular drinks', fd.drink)}<p class="src">Dishes and drinks: Wikipedia, ${st ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}. Each description is the opening of the dish's Wikipedia article (linked from its name), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photos are from Wikimedia Commons, credited on each card.</p>`;
+      h += `<h3 class="foodh">Food and drink</h3>${grp(st ? 'Official state foods' : 'Popular dishes', fd.food)}${grp(st ? 'Official state drinks' : 'Popular drinks', fd.drink)}<p class="src">Dishes and drinks: Wikipedia, ${st ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}. Each description is the opening of the dish's Wikipedia article (linked from its name), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photos are from Wikimedia Commons, credited on each card. Pronunciations come from the same Wikipedia articles (see the <a href="https://en.wikipedia.org/wiki/Help:IPA" target="_blank" rel="noopener">IPA key</a>), and audio clips from Wikimedia Commons.</p>`;
     }
     if (hc) {
       if (hc.s.length) h += `<h3 class="foodh">Sources</h3><ol class="hcsrc">${hc.s.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>, ${esc(x.l)}${x.n ? '. ' + esc(x.n) : ''}</li>`).join('')}</ol><p class="src">Sentences are quoted from the sources above, some lightly shortened. Wikipedia text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`;
