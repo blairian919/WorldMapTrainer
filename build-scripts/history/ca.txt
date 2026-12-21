@@ -1,0 +1,75 @@
+Egypt|/egyptian-culture
+Ethiopia|/ethiopian-culture
+Kenya|/kenyan-culture
+Mauritius|/mauritian-culture
+Somalia|/somali-culture
+South Africa|/south-african-culture
+South Sudan|/south-sudanese-culture
+Sudan|/north-sudanese-culture
+Zimbabwe|/zimbabwean-culture
+Argentina|/argentine-culture
+Brazil|/brazilian-culture
+Canada|/canadian-culture
+Chile|/chilean-culture
+Colombia|/colombian-culture
+Mexico|/mexican-culture
+Peru|/peruvian-culture
+United States of America|/american-culture
+Venezuela|/venezuelan-culture
+Afghanistan|/afghan-culture
+Bangladesh|/bangladeshi-culture
+Cambodia|/cambodian-culture
+China|/chinese-culture
+Hong Kong|/hong-kong-culture
+India|/indian-culture
+Indonesia|/indonesian-culture
+Japan|/japanese-culture
+Laos|/lao-culture
+Malaysia|/malaysian-culture
+Myanmar|/myanmar-burmese-culture
+Nepal|/nepalese-culture
+Pakistan|/pakistani-culture
+Philippines|/filipino-culture
+Singapore|/singaporean-culture
+South Korea|/south-korean-culture
+Sri Lanka|/sri-lankan-culture
+Taiwan|/taiwanese-culture
+Thailand|/thai-culture
+Timor-Leste|/east-timorese-culture
+Vietnam|/vietnamese-culture
+Austria|/austrian-culture
+Bosnia and Herzegovina|/bosnian-culture
+Croatia|/croatian-culture
+Cyprus|/cypriot-culture
+France|/french-culture
+Germany|/german-culture
+Greece|/greek-culture
+Hungary|/hungarian-culture
+Ireland|/irish-culture
+Italy|/italian-culture
+Malta|/maltese-culture
+Netherlands|/dutch-culture
+North Macedonia|/macedonian-culture
+Poland|/polish-culture
+Portugal|/portuguese-culture
+Romania|/romanian-culture
+Russia|/russian-culture
+Serbia|/serbian-culture
+Spain|/spanish-culture
+Sweden|/swedish-culture
+Ukraine|/ukrainian-culture
+United Kingdom|/british-culture
+Iran|/iranian-culture
+Iraq|/iraqi-culture
+Israel|/israeli-culture
+Lebanon|/lebanese-culture
+Palestinian Territories|/palestinian-culture
+Saudi Arabia|/saudi-arabian-culture
+Syria|/syrian-culture
+Türkiye|/turkish-culture
+Australia|/australian-culture
+Fiji|/fijian-culture
+New Zealand|/new-zealand-culture
+Papua New Guinea|/papua-new-guinean-culture
+Samoa|/samoan-culture
+Tonga|/tongan-culture

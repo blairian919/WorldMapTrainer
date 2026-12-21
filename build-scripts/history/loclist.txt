@@ -1,0 +1,99 @@
+Afghanistan
+Albania
+Algeria
+Angola
+Armenia
+Austria
+Azerbaijan
+Bahrain
+Bangladesh
+Belarus
+Belize
+Bhutan
+Bolivia
+Brazil
+Bulgaria
+Cambodia
+Chad
+Chile
+China
+Colombia
+Comoros
+Ivory Coast
+Cyprus
+Cuba
+Dominican Republic
+Ecuador
+Egypt
+El Salvador
+Estonia
+Ethiopia
+Finland
+Georgia
+Germany
+Ghana
+Guyana
+Haiti
+Honduras
+Hungary
+India
+Indonesia
+Iran
+Iraq
+Israel
+Italy
+Japan
+Jordan
+Kazakhstan
+Kuwait
+Kyrgyzstan
+Latvia
+Laos
+Lebanon
+Liberia
+Libya
+Lithuania
+Macau
+Madagascar
+Maldives
+Mauritania
+Mauritius
+Mexico
+Moldova
+Mongolia
+Nepal
+Nicaragua
+Nigeria
+North Korea
+Oman
+Pakistan
+Panama
+Paraguay
+Peru
+Philippines
+Poland
+Portugal
+Qatar
+Romania
+Russia
+Rwanda
+Saudi Arabia
+Seychelles
+Singapore
+Somalia
+South Africa
+South Korea
+Spain
+Sri Lanka
+Sudan
+Syria
+Tajikistan
+Thailand
+Turkmenistan
+Turkey
+Uganda
+United Arab Emirates
+Uruguay
+Uzbekistan
+Venezuela
+Vietnam

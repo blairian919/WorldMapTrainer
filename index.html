@@ -203,6 +203,7 @@ aside{display:flex;flex-direction:column;gap:16px}
 .wiki{font-size:15px;margin:14px 0 8px;line-height:1.55}
 .wiki p{margin:0 0 8px}
 .culh{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.hc p{margin:0 0 10px;line-height:1.55}.hc sup{font-size:10px;color:var(--mute);margin-left:1px}.hcsrc{font-size:12px;color:var(--mute);margin:6px 0 0;padding-left:20px}.hcsrc li{margin:2px 0}.hcmore a{white-space:nowrap}
 .foodh{margin:18px 0 6px;font-size:16px}
 .info a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);font-size:20px}
@@ -436,6 +437,8 @@ let figs = {};
 getJSON('figures.json').then(f => { figs = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('culture.json').then(c => { culture = c; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('food.json').then(f => { foods = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
+let hist = {};
+getJSON('history.json').then(h => { hist = h; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('wiki.json').then(w => { wiki = w; if (S.sel) showInfo(S.sel); }).catch(() => {});
 function loadFlags() { return flags ? Promise.resolve(flags) : Promise.all([getJSON('flags.json'), getJSON('sflags.json').catch(() => ({}))]).then(([f, s]) => (flags = Object.assign(f, s))); }
 
@@ -1278,6 +1281,13 @@ function showInfo(id) {
   const cp = (S.kind === 'countries' || S.kind === 'globe') && capInfo ? capInfo[id] : null;
   const ph = cp ? `<figure class="cap"><img id="capimg" alt="${esc(cp.city)}"><figcaption><b>${esc(cp.city)}</b>, the capital${cp.credit ? `<br>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cp.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}</figcaption></figure>` : '';
   wb.innerHTML = `<h2>About ${esc(nameOf(id))}</h2><div class="about">${ph}<div>${wikiHTML || '<p class="note">No Wikipedia summary for this one yet.</p>'}${link}</div></div>`;
+  const hc = (S.kind === 'countries' || S.kind === 'globe') ? hist[id] : null;
+  if (hc && (hc.p.length || hc.m.length)) {
+    const ps = hc.p.map(p => '<p>' + p.map(([t, n], i) => esc(t) + (i === p.length - 1 || p[i + 1][1] !== n ? `<sup title="${esc(hc.s[n - 1].t)}">[${n}]</sup>` : '')).join(' ') + '</p>').join('');
+    const srcs = hc.s.length ? `<ol class="hcsrc">${hc.s.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>, ${esc(x.l)}${x.n ? '. ' + esc(x.n) : ''}</li>`).join('')}</ol><p class="src">Sentences are quoted from the sources above, some lightly shortened. Wikipedia text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>` : '';
+    const more = hc.m.length ? `<p class="src hcmore">Read more: ${hc.m.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>` : '';
+    wb.insertAdjacentHTML('beforeend', `<h2 class="culh">History and culture</h2><div class="hc">${ps || '<p class="note">None of the approved sources has history or culture writing about this place.</p>'}</div>${srcs}${more}`);
+  }
   const cu = key.startsWith('w:') ? null : culture[key], cf = (S.kind === 'countries' || S.kind === 'globe') ? cultFB[id] : null;
   const fd = key.startsWith('w:') ? null : foods[key];
   if (cu?.extract || cf || fd) {
@@ -1285,7 +1295,7 @@ function showInfo(id) {
     if (cu?.extract) {
       const fig = cu.img ? `<figure class="cap"><img id="culimg" alt="Culture of ${esc(nameOf(id))}"><figcaption>Photo: ${esc(cu.img.credit)}${cu.img.license ? ' (' + esc(cu.img.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cu.img.file)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : '';
       const [art, sec] = cu.title.split('#');
-      h += `<div class="about">${fig}<div><div class="wiki">${cu.extract.split(/\n+/).slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('')}</div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g, '_'))}${sec ? '#' + sec : ''}" target="_blank" rel="noopener">Read more on Wikipedia</a></div></div>`;
+      h += `<div class="about">${fig}<div><div class="wiki">${hc?.p.length ? '' : cu.extract.split(/\n+/).slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('')}</div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(art.replace(/ /g, '_'))}${sec ? '#' + sec : ''}" target="_blank" rel="noopener">Read more on Wikipedia</a></div></div>`;
     }
     if (cf) {
       const rows = [['National symbols', cf.symbols], ['National colors', cf.colors], ['National anthem', cf.anthem], ['National holiday', cf.holiday], ['Religions', cf.religions], ['Ethnic groups', cf.ethnic],
