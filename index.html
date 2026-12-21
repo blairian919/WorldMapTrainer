@@ -1208,7 +1208,7 @@ function showInfo(id) {
     box.innerHTML = `<button class="x" aria-label="Close">×</button><img class="flag" id="flagimg" alt="Flag of ${esc(c.name)}" hidden>
       <h2>${esc(c.name)}</h2><p class="off">${esc(c.official)}</p>
       <dl class="facts">${rows.filter(r => r[1]).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
-      ${c.gov || c.gdp ? '<p class="src">Government and founding date: CIA World Factbook. Leaders: Factbook, updated with 2026 changes from Wikidata. Stats: World Bank (latest year available), or the Factbook where the World Bank has none.</p>' : ''}`;
+      ${c.flagNote ? `<p class="src">${esc(c.flagNote)}</p>` : ''}${c.gov || c.gdp ? '<p class="src">Government and founding date: CIA World Factbook. Leaders: Factbook, updated with 2026 changes from Wikidata. Stats: World Bank (latest year available), or the Factbook where the World Bank has none.</p>' : ''}`;
     loadFlags().then(f => {
       const img = $('flagimg'); if (!img || !f[id] || S.sel !== id) return;
       img.src = URL.createObjectURL(new Blob([f[id]], { type: 'image/svg+xml' })); img.hidden = false;
