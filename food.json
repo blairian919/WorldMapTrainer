@@ -218,9 +218,6 @@
 "BN": {
 "food": [
 "Ambuyat"
-],
-"drink": [
-"There"
 ]
 },
 "BG": {
@@ -256,7 +253,7 @@
 ],
 "drink": [
 "Teuk tnaot chhouk",
-"A palm wine"
+"Palm wine"
 ]
 },
 "CM": {
@@ -556,7 +553,6 @@
 "FJ": {
 "food": [
 "Kokoda",
-"Fijian",
 "Ceviche"
 ],
 "drink": [
@@ -894,9 +890,6 @@
 "food": [
 "Raengmyŏn",
 "Kimchi"
-],
-"drink": [
-"Kim Jong-un"
 ]
 },
 "KR": {
@@ -1845,7 +1838,7 @@
 },
 "VN": {
 "drink": [
-"Primarily Vietnamese iced coffee"
+"Vietnamese iced coffee"
 ]
 },
 "TM": {

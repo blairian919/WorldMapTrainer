@@ -207,6 +207,7 @@ aside{display:flex;flex-direction:column;gap:16px}
 .culh{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .hc p{margin:0 0 10px;line-height:1.55}.hc sup{font-size:10px;color:var(--mute);margin-left:1px}.hcsrc{font-size:12px;color:var(--mute);margin:6px 0 0;padding-left:20px}.hcsrc li{margin:2px 0}.hcmore a{white-space:nowrap}
 .foodh{margin:18px 0 6px;font-size:16px}
+.fdsub{margin:10px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}.fdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:0 0 8px}.fdcard{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}.fdcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}.fdcard figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.45}.fdname{display:block;font-weight:700;font-size:15px;margin-bottom:3px;color:var(--ink);text-decoration:none}.fdname:hover{text-decoration:underline}.fdcard small{display:block;margin-top:6px;font-size:10.5px;color:var(--mute)}.fdcard small a{color:inherit}.fdplain{margin:2px 0 8px;font-size:14px}
 .info a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);font-size:20px}
 .btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pink);color:var(--on-pink,#fff);font-weight:700}
@@ -441,6 +442,8 @@ let figs = {};
 getJSON('figures.json').then(f => { figs = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('culture.json').then(c => { culture = c; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('food.json').then(f => { foods = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
+let fcards = {};
+getJSON('foodcards.json').then(f => { fcards = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 let hist = {};
 getJSON('history.json').then(h => { hist = h; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('wiki.json').then(w => { wiki = w; if (S.sel) showInfo(S.sel); }).catch(() => {});
@@ -1336,13 +1339,23 @@ function showInfo(id) {
       if (rows.length) h += `<dl class="facts cult">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="src">${hc ? 'National symbols and holidays' : 'Culture facts'}: CIA World Factbook (2025–26 data).</p>`;
     }
     if (fd) {
-      h += `<h3 class="foodh">Food and drink</h3><dl class="facts cult">${fd.food ? `<dt>${key.startsWith('s:') ? 'Official state foods' : 'Popular dishes'}</dt><dd>${esc(fd.food.join(', '))}</dd>` : ''}${fd.drink ? `<dt>${key.startsWith('s:') ? 'Official state drinks' : 'Popular drinks'}</dt><dd>${esc(fd.drink.join(', '))}</dd>` : ''}</dl><p class="src">Food and drink: Wikipedia, ${key.startsWith('s:') ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}.</p>`;
+      const st = key.startsWith('s:');
+      const wl = t => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
+      const grp = (lab, arr) => {
+        if (!arr?.length) return '';
+        const wc = arr.filter(n => fcards[n]), pl = arr.filter(n => !fcards[n]);
+        return `<h4 class="fdsub">${lab}</h4>` + (wc.length ? `<div class="fdgrid">${wc.map(n => { const c = fcards[n];
+          return `<figure class="fdcard">${c.i ? `<img data-food="${c.i}" alt="">` : ''}<figcaption><a class="fdname" href="${wl(c.a)}" target="_blank" rel="noopener">${esc(n)}</a>${c.d ? `<span>${esc(c.d)}</span>` : ''}${c.c ? `<small>Photo: ${esc(c.c[0])}${c.c[1] ? ', ' + esc(c.c[1]) : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.c[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` : ''}</figcaption></figure>`; }).join('')}</div>` : '') +
+          (pl.length ? `<p class="fdplain">${wc.length ? 'Also: ' : ''}${esc(pl.join(', '))}</p>` : '');
+      };
+      h += `<h3 class="foodh">Food and drink</h3>${grp(st ? 'Official state foods' : 'Popular dishes', fd.food)}${grp(st ? 'Official state drinks' : 'Popular drinks', fd.drink)}<p class="src">Dishes and drinks: Wikipedia, ${st ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}. Each description is the opening of the dish's Wikipedia article (linked from its name), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photos are from Wikimedia Commons, credited on each card.</p>`;
     }
     if (hc) {
       if (hc.s.length) h += `<h3 class="foodh">Sources</h3><ol class="hcsrc">${hc.s.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>, ${esc(x.l)}${x.n ? '. ' + esc(x.n) : ''}</li>`).join('')}</ol><p class="src">Sentences are quoted from the sources above, some lightly shortened. Wikipedia text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`;
       if (hc.m.length) h += `<p class="src hcmore">Read more: ${hc.m.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>`;
     }
     wb.insertAdjacentHTML('beforeend', h);
+    wb.querySelectorAll('img[data-food]').forEach(im => fetch(`food/${im.dataset.food}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { if (b && S.sel === id) im.src = URL.createObjectURL(b); else if (!b) im.remove(); }).catch(() => {}));
     if (cu?.img) fetch(`culture/${key.replace(':', '-')}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('culimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
   }
   const fg = key.startsWith('w:') ? null : figs[key];
