@@ -120,7 +120,7 @@ svg.map:active{cursor:grabbing}
 .gi{pointer-events:none}.gi.on{pointer-events:auto}.gi.hit.on{pointer-events:stroke}
 .st{fill:none;stroke:var(--landline);stroke-width:.4;vector-effect:non-scaling-stroke;stroke-opacity:.8}
 .st.stoff{pointer-events:none}.st.on{fill:var(--reg);stroke-width:.7;stroke-opacity:1;cursor:pointer}.st.on:hover{fill:var(--orange)}
-.st.ok{fill:var(--citron)!important}.st.bad{fill:var(--pink)!important}.st.reveal{fill:var(--orange)!important;animation:pulse .6s ease-in-out 4 alternate}
+.st.ok{fill:var(--citron)!important}.st.auto{fill:var(--orange)!important}.st.bad{fill:var(--pink)!important}.st.reveal{fill:var(--orange)!important;animation:pulse .6s ease-in-out 4 alternate}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:22px;font-weight:700}
 .tip{position:absolute;pointer-events:none;background:var(--hdr);color:#fff;padding:5px 10px;border-radius:8px;font-size:14px;white-space:nowrap;display:none;transform:translate(-50%,-140%)}
@@ -1156,6 +1156,7 @@ function paint() {
     if (use && i != null) this.style.setProperty('--hl', hli.items[i].col); else this.style.removeProperty('--hl');
   });
   updateLabels();
+  if (S.mode === 'quiz' && Q && Q.kind === S.kind) gRoot.selectAll('[data-id]').each(function () { if (!this.classList.contains('hit') && !this.classList.contains('reveal')) { const id = this.dataset.id; this.classList.toggle('ok', Q.done.has(id) && !Q.auto?.has(id)); this.classList.toggle('auto', !!Q.auto?.has(id)); } });
   if (S.mode === 'learn' && L) gRoot.selectAll('[data-id]').each(function () { if (!this.classList.contains('hit')) { const id = this.dataset.id; this.classList.toggle('ok', L.placed.has(id) && !L.auto.has(id)); this.classList.toggle('auto', L.auto.has(id)); } });
   const g = KL[S.kind];
   gRoot.selectAll('[data-id]').each(function () {
@@ -1425,9 +1426,9 @@ function answer(id) {
     flash(id, 'bad', 900);
     if (Q.tries >= 3) {
       Q.busy = true; flash(want, 'reveal');
-      Q.msg = `That was ${nameOf(id)}. Here is ${nameOf(want)}.`;
-      Q.done.add(want); Q.i++; renderProgress();
-      setTimeout(() => { gRoot.selectAll(`[data-id="${want}"]`).classed('reveal', false).classed('ok', true); nextQ(); }, 2200);
+      Q.msg = `That was ${nameOf(id)}. Here is ${nameOf(want)}. It keeps a different color from the ones you got right, so you can spot your misses.`;
+      Q.done.add(want); (Q.auto ||= new Set()).add(want); Q.i++; renderProgress();
+      setTimeout(() => { gRoot.selectAll(`[data-id="${want}"]`).classed('reveal', false).classed('auto', true); nextQ(); }, 2200);
     } else Q.msg = `That's ${nameOf(id)}. Try again (${3 - Q.tries} ${Q.tries === 2 ? 'try' : 'tries'} left).`;
     renderQuizCard();
   }
