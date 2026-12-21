@@ -42,7 +42,8 @@ for k, c in C.items():
     if k in OVR: hos, hog = OVR[k]
     if hos: c['hos'] = hos
     if hog and hog != hos: c['hog'] = hog
-    w = WB.get(c.get('a3') or '', {}) or (WB.get('XKX', {}) if k == 'XK' else {})
+    w = (WB.get(c['a3'], {}) if c.get('a3') else {}) or (WB.get('XKX', {}) if k == 'XK' else {})
+    w = {f: v for f, v in w.items() if int(v[1]) >= (2000 if f == 'lit' else 2015)}
     for f in ('gdp', 'life', 'urban'):
         if f in w: c[f] = round(w[f][0], 1 if f != 'gdp' else 0)
     for f in ('lit', 'net', 'fert', 'elec', 'forest', 'co2', 'gdptot'):

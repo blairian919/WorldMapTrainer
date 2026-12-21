@@ -1031,11 +1031,11 @@ const HLSETS = {
     gdp: { label: 'GDP per person', num: c => c.gdp, f: v => '$' + fmt(Math.round(v)) },
     life: { label: 'Life expectancy', num: c => c.life, f: v => v.toFixed(1) + ' yrs' },
     age: { label: 'Median age', num: c => c.age, f: v => v.toFixed(1) + ' yrs' },
-    urban: { label: 'Urban population', num: c => c.urban, f: v => Math.round(v) + '%' },
-    lit: { label: 'Literacy', num: c => c.lit, f: v => Math.round(v) + '%' },
-    net: { label: 'Internet users', num: c => c.net, f: v => Math.round(v) + '%' },
+    urban: { label: 'Urban population', num: c => c.urban, f: v => Math.round(v) + '%', bins: [30, 50, 70, 85] },
+    lit: { label: 'Literacy', num: c => c.lit, f: v => Math.round(v) + '%', bins: [60, 80, 90, 98] },
+    net: { label: 'Internet users', num: c => c.net, f: v => Math.round(v) + '%', bins: [25, 50, 75, 90] },
     fert: { label: 'Births per woman', num: c => c.fert, f: v => v.toFixed(1) },
-    elec: { label: 'Access to electricity', num: c => c.elec, f: v => Math.round(v) + '%' },
+    elec: { label: 'Access to electricity', num: c => c.elec, f: v => (v >= 99 && v < 100 ? v.toFixed(1) : Math.round(v)) + '%', bins: [50, 80, 95, 99.5] },
     forest: { label: 'Forest cover', num: c => c.forest, f: v => Math.round(v) + '%' },
     co2: { label: 'CO₂ per person', num: c => c.co2, f: v => v.toFixed(1) + ' t' },
     gdptot: { label: 'Size of economy (GDP)', num: c => c.gdptot, f: v => '$' + (v >= 1e12 ? (v / 1e12).toFixed(1) + 'T' : v >= 1e9 ? Math.round(v / 1e9) + 'B' : Math.round(v / 1e6) + 'M') },
@@ -1045,9 +1045,9 @@ const HLSETS = {
     era: { label: 'When it became a state', cats: ['Original 13 (1787–1790)', '1791–1850', '1851–1900', '1901 or later'], v: s => s.order <= 13 ? 'Original 13 (1787–1790)' : stYear(s) <= 1850 ? '1791–1850' : stYear(s) <= 1900 ? '1851–1900' : '1901 or later' },
     gparty: { label: "Governor's party", cats: ['Democratic', 'Republican', 'Independent'], v: s => s.party ? (/Democrat/.test(s.party) ? 'Democratic' : /Republican/.test(s.party) ? 'Republican' : 'Independent') : null },
     capbig: { label: 'Capital is the largest city', cats: ['Capital is the largest city', 'Capital is not the largest city'], v: s => s.capital === s.largest ? 'Capital is the largest city' : 'Capital is not the largest city' },
-    population: { label: 'Population', num: s => s.population, f: v => fmt(Math.round(v)) },
+    population: { label: 'Population (2024)', num: s => s.pop24 || s.population, f: v => fmt(Math.round(v)) },
     area: { label: 'Area', num: s => stAreaOf(s.id), f: v => fmt(Math.round(v / 1000) * 1000) + ' km²' },
-    density: { label: 'Population density', num: s => s.population / stAreaOf(s.id), f: v => fmt(Math.round(v)) + '/km²' },
+    density: { label: 'Population density', num: s => (s.pop24 || s.population) / stAreaOf(s.id), f: v => fmt(Math.round(v)) + '/km²' },
     counties: { label: 'Number of counties', num: s => s.counties, f: v => fmt(v) },
     inc: { label: 'Median household income', num: s => s.inc, f: v => '$' + fmt(v) },
     mage: { label: 'Median age', num: s => s.mage, f: v => v.toFixed(1) + ' yrs' },
@@ -1074,9 +1074,14 @@ function hlInfo() {
     res = { items: cats.map((x, i) => ({ label: x, col: CATC[i % CATC.length], n: cnt[x] })), of: c => { const i = cats.indexOf(D.v(c)); return i < 0 ? null : i; }, val: c => D.v(c) };
   } else {
     const vals = all.map(D.num).filter(v => v != null && isFinite(v)).sort((a, b) => a - b);
-    const q = [1, 2, 3, 4].map(i => vals[Math.floor(vals.length * i / 5)]);
-    const items = SEQC.map((col, i) => ({ col, label: i === 0 ? `Under ${D.f(q[0])}` : i === 4 ? `${D.f(q[3])} or more` : `${D.f(q[i - 1])} to ${D.f(q[i])}`, n: 0 }));
-    const of = c => { const v = D.num(c); if (v == null || !isFinite(v)) return null; let i = 0; while (i < 4 && v >= q[i]) i++; return i; };
+    // Breakpoints: fixed ones for metrics that bunch up at a ceiling, else quintiles with ties merged.
+    let q = D.bins ? D.bins.slice() : [1, 2, 3, 4].map(i => vals[Math.floor(vals.length * i / 5)]);
+    q = q.filter((x, i) => x > vals[0] && x <= vals[vals.length - 1] && (i === 0 || D.f(x) !== D.f(q[i - 1])));
+    q = q.filter((x, i) => i === 0 || D.f(x) !== D.f(q[i - 1]));
+    const nb = q.length + 1;
+    const cols = Array.from({ length: nb }, (_, i) => SEQC[nb >= 5 ? i : Math.round(i * 4 / Math.max(1, nb - 1))]);
+    const items = Array.from({ length: nb }, (_, i) => ({ col: cols[i], label: nb === 1 ? 'All' : i === 0 ? `Under ${D.f(q[0])}` : i === nb - 1 ? `${D.f(q[nb - 2])} or more` : `${D.f(q[i - 1])} to ${D.f(q[i])}`, n: 0 }));
+    const of = c => { const v = D.num(c); if (v == null || !isFinite(v)) return null; let i = 0; while (i < nb - 1 && v >= q[i]) i++; return i; };
     for (const c of all) { const i = of(c); if (i != null) items[i].n++; }
     res = { items, of, val: c => { const v = D.num(c); return v == null ? null : D.f(v); } };
   }
