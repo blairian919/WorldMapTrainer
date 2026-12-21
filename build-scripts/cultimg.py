@@ -8,7 +8,7 @@ for k in ok:
     if os.path.exists(dst): continue
     f = m[k]['file'].replace(' ', '_'); h = hashlib.md5(f.encode()).hexdigest()
     url = f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/' + urllib.parse.quote(f) + '/960px-' + urllib.parse.quote(f) + ('.jpg' if f.lower().endswith(('.tif', '.tiff')) else '')
-    for a in range(12):
+    for a in range(4):
         try:
             b = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read(); break
         except urllib.error.HTTPError as e:
@@ -17,4 +17,4 @@ for k in ok:
     im = Image.open(io.BytesIO(b)); im.draft('RGB', (1800, 1800)); im = im.convert('RGB'); im.thumbnail((640, 640))
     im.save(dst, quality=72, optimize=True)
     print(k, len(b) // 1024, 'KB ->', os.path.getsize(dst) // 1024, 'KB', flush=True)
-    time.sleep(12)
+    time.sleep(1)
