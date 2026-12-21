@@ -4,7 +4,8 @@ F=json.load(open('/tmp/src/foodfinal2.json')); T=dict(F['title']); INFO=F['info'
 R=json.load(open('/tmp/src/review_items.json'))
 FD=json.load(open('/tmp/repo/food.json'))
 # photo review rejects (contact-sheet numbers)
-rej=[4,15,18,31,43,53,68,69,71,83,90,96,124,143,144,190,216,243,244,255,269,276,293,326,335,342,344,353,373,396,405,422,437,440,451,453]
+# Dec 21: user rule: a plant photo is fine when the food is that plant (kava, cassava, buckwheat, beans, matooke, pulaka, sugarcane, vanilla), so 31,53,68,216,269,342,422,451 are back in
+rej=[4,15,18,43,69,71,83,90,96,124,143,144,190,243,244,255,276,293,326,335,344,353,373,396,405,437,440,453]
 badimg={R[i][0] for i in rej}
 # article fixes
 for n in ['Gallo','Biere','Sibebe','Michelob Ultra','Rice and curry']: T.pop(n,None)
