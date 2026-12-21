@@ -1242,10 +1242,32 @@ function onPick(id) {
   S.sel = id;
   const g = KL[S.kind];
   const r = rec(g, id); r.s = (r.s | 0) + 1; save();
-  paint(); renderProgress(); showInfo(id);
+  paint(); renderProgress(); showInfo(id, true);
 }
 const fmt = n => n == null ? '—' : n.toLocaleString('en-US');
-function showInfo(id) {
+// When data arrives after a place was opened, the panels are drawn again. Keep the reader's place on the page:
+// note the first block they can see, then scroll by however far it moved.
+const READ_SEL = '#info dt, #info h2, #wikibox h2, #wikibox h3, #wikibox h4, #wikibox p, #wikibox li, #wikibox .fdcard, #wikibox dt';
+function readAnchor() {
+  const els = [...document.querySelectorAll(READ_SEL)].filter(e => e.offsetParent !== null);
+  const i = els.findIndex(e => e.getBoundingClientRect().bottom > 0);
+  if (i < 0) return null;
+  const key = e => e.tagName + '|' + e.textContent.trim().slice(0, 60);
+  // the first visible block, then the next few below it, then the headings above it (text can change as data arrives)
+  const c = [...els.slice(i, i + 8), ...els.slice(0, i).filter(e => /^H[2-4]$/.test(e.tagName)).reverse().slice(0, 3)];
+  return { keys: c.map(key), tops: c.map(e => e.getBoundingClientRect().top), key };
+}
+function keepAnchor(a) {
+  if (!a) return;
+  const els = [...document.querySelectorAll(READ_SEL)].filter(e => e.offsetParent !== null);
+  for (let j = 0; j < a.keys.length; j++) {
+    if (a.keys.indexOf(a.keys[j]) !== j) continue; // the same text twice: not a safe landmark
+    const e = els.find(x => a.key(x) === a.keys[j]);
+    if (e) { const d = e.getBoundingClientRect().top - a.tops[j]; if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' }); return; }
+  }
+}
+function showInfo(id, pick) {
+  const anchor = !pick && S.sel === id && scrollY > 0 ? readAnchor() : null;
   const box = $('info'); box.hidden = false; box.classList.add('open'); peekShow();
   const key = S.kind === 'countries' || S.kind === 'globe' ? id : S.kind === 'states' ? 's:' + id : 'w:' + id;
   const wk = wiki[key];
@@ -1367,7 +1389,8 @@ function showInfo(id) {
     wb.insertAdjacentHTML('beforeend', `<h2 class="culh">Historical figures</h2><p class="note" style="margin-top:-4px">The best-known people born in ${esc(nameOf(id))} who are no longer living.</p><ul class="figs">${fg.map(p => `<li>${p.wp ? `<a href="https://en.wikipedia.org/?curid=${p.wp}" target="_blank" rel="noopener">${esc(p.name)}</a>` : `<b>${esc(p.name)}</b>`} <span class="yrs">${y(p.b)}–${y(p.d)}</span><br><span>${esc(occ(p.occ))}${p.place ? ', born in ' + esc(p.place) : ''}</span></li>`).join('')}</ul><p class="src">Source: <a href="https://pantheon.world" target="_blank" rel="noopener">Pantheon</a> (MIT Media Lab and Datawheel, 2025 data, CC BY 4.0), ranked by its Historical Popularity Index.</p>`);
   }
   if (cp) fetch(`capitals/${id}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('capimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
-  if (innerWidth > 900) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (pick && innerWidth > 900) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  else keepAnchor(anchor);
 }
 function peekShow() {
   if (!matchMedia('(max-width:900px)').matches) return;
