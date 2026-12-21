@@ -1,0 +1,2314 @@
+{
+"AF": {
+"food": [
+"Kabuli palaw"
+]
+},
+"AL": {
+"food": [
+"Tavë kosi",
+"Flia"
+],
+"drink": [
+"Raki"
+]
+},
+"DZ": {
+"food": [
+"Couscous",
+"Rechta"
+],
+"drink": [
+"Coffee",
+"Tea"
+]
+},
+"AD": {
+"food": [
+"Escudella i carn d'olla"
+],
+"drink": [
+"Wine"
+]
+},
+"AO": {
+"food": [
+"Moamba de galinha"
+],
+"drink": [
+"Cuca Beer"
+]
+},
+"AG": {
+"food": [
+"Fungee"
+],
+"drink": [
+"Rum"
+]
+},
+"AR": {
+"food": [
+"Asado",
+"Empanada",
+"Matambre",
+"Locro"
+],
+"drink": [
+"Mate",
+"Wine",
+"Fernet con coca",
+"Hesperidina"
+]
+},
+"AM": {
+"food": [
+"Khorovats",
+"Harisa",
+"Harissa"
+],
+"drink": [
+"Oghi",
+"Armenian wine",
+"Ararat"
+]
+},
+"AW": {
+"food": [
+"Keshi yena"
+]
+},
+"AU": {
+"food": [
+"Roast lamb",
+"Meat pie",
+"Vegemite"
+]
+},
+"AT": {
+"food": [
+"Wiener schnitzel"
+],
+"drink": [
+"Almdudler"
+]
+},
+"AZ": {
+"food": [
+"Dolma"
+],
+"drink": [
+"Black tea"
+]
+},
+"BS": {
+"food": [
+"Crack conch",
+"Peas and rice"
+],
+"drink": [
+"Switcha"
+]
+},
+"BH": {
+"food": [
+"Kabsa"
+],
+"drink": [
+"Coffee"
+]
+},
+"BD": {
+"food": [
+"Ilish"
+],
+"drink": [
+"Tea"
+]
+},
+"BB": {
+"food": [
+"Cou-cou",
+"Flying fish"
+],
+"drink": [
+"Mauby"
+]
+},
+"BY": {
+"food": [
+"Draniki"
+],
+"drink": [
+"Byarozavik"
+]
+},
+"BE": {
+"food": [
+"Frites",
+"Mussels",
+"Steak",
+"Carbonade flamande",
+"Waterzooi",
+"Chocolate"
+]
+},
+"BZ": {
+"food": [
+"Rice and beans"
+],
+"drink": [
+"Punch"
+]
+},
+"BJ": {
+"food": [
+"Kuli-kuli"
+],
+"drink": [
+"Sodabi"
+]
+},
+"BT": {
+"food": [
+"Ema datshi"
+],
+"drink": [
+"Ara",
+"Arag"
+]
+},
+"BO": {
+"food": [
+"Salteñas"
+],
+"drink": [
+"Chuflay",
+"Singani"
+]
+},
+"BA": {
+"food": [
+"Bosnian pot",
+"Ćevapi",
+"Burek"
+],
+"drink": [
+"Rakija",
+"Coffee"
+]
+},
+"BW": {
+"food": [
+"Seswaa"
+],
+"drink": [
+"Chibuku Shake Shake"
+]
+},
+"BR": {
+"food": [
+"Feijoada",
+"Churrasco"
+],
+"drink": [
+"Caipirinha"
+]
+},
+"BN": {
+"food": [
+"Ambuyat"
+],
+"drink": [
+"There"
+]
+},
+"BG": {
+"food": [
+"Shopska salad",
+"Banitsa"
+],
+"drink": [
+"Rakia"
+]
+},
+"BF": {
+"food": [
+"Riz gras"
+],
+"drink": [
+"Zoomkoom"
+]
+},
+"BI": {
+"food": [
+"Boko boko"
+],
+"drink": [
+"Sorghum beer"
+]
+},
+"KH": {
+"food": [
+"Fish amok",
+"Num banhchok",
+"Samlar kako"
+],
+"drink": [
+"Teuk tnaot chhouk",
+"A palm wine"
+]
+},
+"CM": {
+"food": [
+"Ndolé"
+],
+"drink": [
+"Odontol"
+]
+},
+"CA": {
+"food": [
+"Poutine",
+"Donair",
+"Butter tart",
+"Nanaimo bar",
+"Tourtière"
+],
+"drink": [
+"Caesar"
+]
+},
+"CV": {
+"food": [
+"Cachupa"
+],
+"drink": [
+"Grogue"
+]
+},
+"CF": {
+"food": [
+"Cassava"
+],
+"drink": [
+"Coffee"
+]
+},
+"TD": {
+"food": [
+"Boule"
+],
+"drink": [
+"Tea"
+]
+},
+"CL": {
+"food": [
+"Empanada",
+"Pastel de choclo",
+"Marraqueta"
+],
+"drink": [
+"Pisco sour",
+"Piscola"
+]
+},
+"CN": {
+"food": [
+"Peking duck",
+"Crayfish",
+"Hot pot",
+"Dumpling",
+"Malaxiangguo",
+"Dim sum"
+],
+"drink": [
+"Tea"
+]
+},
+"CO": {
+"food": [
+"Ajiaco",
+"Bandeja paisa"
+],
+"drink": [
+"Aguardiente",
+"Coffee"
+]
+},
+"KM": {
+"food": [
+"Vanilla",
+"Lobster"
+],
+"drink": [
+"Singani"
+]
+},
+"CD": {
+"food": [
+"Poulet à la moambé"
+],
+"drink": [
+"Lotoko"
+]
+},
+"CG": {
+"food": [
+"Poulet moambé"
+],
+"drink": [
+"Lotoko"
+]
+},
+"CR": {
+"food": [
+"Casado",
+"Chifrijo",
+"Chicharrón",
+"Beans",
+"White rice",
+"Pico de gallo"
+],
+"drink": [
+"Imperial",
+"Cacique Guaro"
+]
+},
+"HR": {
+"food": [
+"Zagorski štrukli",
+"Pašticada",
+"Sinjski arambaši",
+"Soparnik",
+"Rapska torta",
+"Jota"
+],
+"drink": [
+"Rakija",
+"Pelinkovac",
+"Cedevita"
+]
+},
+"CU": {
+"food": [
+"Ropa vieja"
+],
+"drink": [
+"Cuba Libre",
+"Mojito",
+"Daiquiri"
+]
+},
+"CY": {
+"food": [
+"Souvla",
+"Kleftiko",
+"Trachanás"
+],
+"drink": [
+"Zivania",
+"Brandy sour"
+]
+},
+"CZ": {
+"food": [
+"Vepřo knedlo zelo",
+"Pork",
+"Dumplings",
+"Sauerkraut",
+"Svíčková",
+"Paštika"
+],
+"drink": [
+"Kofola",
+"Pilsner"
+]
+},
+"DK": {
+"food": [
+"Stegt flæsk",
+"Smørrebrød",
+"Flæskesteg"
+],
+"drink": [
+"Akvavit",
+"Brännvin",
+"Snaps",
+"Gammel Dansk"
+]
+},
+"FO": {
+"food": [
+"Skerpikjøt"
+]
+},
+"GL": {
+"food": [
+"Suaasat"
+]
+},
+"DJ": {
+"food": [
+"Skoudehkaris"
+],
+"drink": [
+"Kabisa"
+]
+},
+"DM": {
+"food": [
+"Mountain chicken",
+"Callaloo"
+],
+"drink": [
+"Kubuli",
+"Coconut rum punch"
+]
+},
+"DO": {
+"food": [
+"La bandera (rice, beans and meat)"
+],
+"drink": [
+"Mama Juana",
+"Presidente",
+"Coffee",
+"Rum"
+]
+},
+"EC": {
+"food": [
+"Encebollado",
+"Guatitas",
+"Fanesca"
+],
+"drink": [
+"Chicha"
+]
+},
+"EG": {
+"food": [
+"Ful medames",
+"Kushari",
+"Molokhiya",
+"Taʿamiya"
+],
+"drink": [
+"Black tea",
+"Sugarcane"
+]
+},
+"SV": {
+"food": [
+"Pupusa"
+],
+"drink": [
+"Pilsener",
+"Champagne cola"
+]
+},
+"GQ": {
+"food": [
+"Succotash"
+],
+"drink": [
+"Malamba"
+]
+},
+"ER": {
+"food": [
+"Zigini",
+"Injera"
+],
+"drink": [
+"Siwa"
+]
+},
+"EE": {
+"food": [
+"Kama"
+],
+"drink": [
+"Vana Tallinn",
+"Viru Valge"
+]
+},
+"SZ": {
+"food": [
+"Shisa Nyama"
+],
+"drink": [
+"Sibebe"
+]
+},
+"ET": {
+"food": [
+"Doro wat",
+"Injera"
+],
+"drink": [
+"Coffee",
+"Tej"
+]
+},
+"FJ": {
+"food": [
+"Kokoda",
+"Fijian",
+"Ceviche"
+],
+"drink": [
+"Kava"
+]
+},
+"FI": {
+"food": [
+"Rye bread",
+"Karelian pie",
+"Karjalanpaisti",
+"Lohikeitto",
+"Joulutorttu"
+],
+"drink": [
+"Coffee",
+"Finlandia",
+"Koskenkorva",
+"Lonkero"
+]
+},
+"FR": {
+"food": [
+"Escargot",
+"Pot-au-feu"
+],
+"drink": [
+"Red wine"
+]
+},
+"GA": {
+"food": [
+"Poulet nyembwe"
+],
+"drink": [
+"Regab"
+]
+},
+"GM": {
+"food": [
+"Domoda"
+],
+"drink": [
+"Ginger Beer"
+]
+},
+"GE": {
+"food": [
+"Khachapuri",
+"Khinkali"
+],
+"drink": [
+"Chacha",
+"Red wine"
+]
+},
+"DE": {
+"food": [
+"Schweinshaxe",
+"Bratwurst",
+"Sauerbraten",
+"Döner kebab",
+"Currywurst",
+"Eisbein"
+],
+"drink": [
+"Lager",
+"Spezi"
+]
+},
+"GH": {
+"food": [
+"Fufu",
+"Jollof rice"
+],
+"drink": [
+"Akpeteshie"
+]
+},
+"GR": {
+"food": [
+"Horiatiki",
+"Moussaka",
+"Fasolada",
+"Souvlaki",
+"Gyros",
+"Magiritsa"
+],
+"drink": [
+"Ouzo"
+]
+},
+"GD": {
+"food": [
+"Oil down"
+],
+"drink": [
+"Punch"
+]
+},
+"GT": {
+"food": [
+"Pepián"
+],
+"drink": [
+"Gallo"
+]
+},
+"GN": {
+"food": [
+"Poulet yassa"
+],
+"drink": [
+"Malamba"
+]
+},
+"GW": {
+"food": [
+"Caldo de mancarra"
+],
+"drink": [
+"Cana de Cajeu"
+]
+},
+"GY": {
+"food": [
+"Pepperpot",
+"Chicken curry"
+],
+"drink": [
+"Mauby"
+]
+},
+"HT": {
+"food": [
+"Griot",
+"Soup joumou"
+],
+"drink": [
+"Barbancourt"
+]
+},
+"HN": {
+"food": [
+"Baleada"
+],
+"drink": [
+"Pinol"
+]
+},
+"HK": {
+"food": [
+"Pineapple bun",
+"Dim sum"
+],
+"drink": [
+"Hong Kong-style milk tea"
+]
+},
+"HU": {
+"food": [
+"Goulash"
+],
+"drink": [
+"Pálinka"
+]
+},
+"IS": {
+"food": [
+"Lamb",
+"Hákarl"
+],
+"drink": [
+"Brennivín",
+"Appelsín"
+]
+},
+"IN": {
+"food": [
+"Khichdi",
+"Chaat",
+"Butter chicken",
+"Biryani",
+"Dal",
+"Dosa"
+],
+"drink": [
+"Tea"
+]
+},
+"ID": {
+"food": [
+"Nasi goreng",
+"Mie goreng",
+"Tumpeng",
+"Satay",
+"Soto",
+"Rendang"
+],
+"drink": [
+"Es teler"
+]
+},
+"IR": {
+"food": [
+"Abgoosht",
+"Chelo kabab",
+"Ghormeh sabzi",
+"Fesenjan"
+],
+"drink": [
+"Doogh",
+"Black tea",
+"Aragh Sagi"
+]
+},
+"IQ": {
+"food": [
+"Masgouf",
+"Dolma",
+"Iraqi kebab",
+"Quzi"
+],
+"drink": [
+"Coffee",
+"Arak"
+]
+},
+"IE": {
+"food": [
+"Soda bread",
+"Butter",
+"Irish stew"
+],
+"drink": [
+"Irish whiskey"
+]
+},
+"IL": {
+"food": [
+"Falafel",
+"Pita",
+"Israeli salad",
+"Meorav Yerushalmi",
+"Sabich",
+"Ptitim"
+],
+"drink": [
+"Arak",
+"Mint lemonade"
+]
+},
+"IT": {
+"food": [
+"Pasta",
+"Pizza",
+"Risotto",
+"Mozzarella",
+"Parmigiano Reggiano",
+"Italian wine"
+],
+"drink": [
+"Chinotto"
+]
+},
+"CI": {
+"food": [
+"Atcheke"
+],
+"drink": [
+"Akpeteshie"
+]
+},
+"JM": {
+"food": [
+"Ackee and saltfish"
+],
+"drink": [
+"Punch"
+]
+},
+"JP": {
+"food": [
+"Sushi",
+"Sashimi",
+"Japanese curry",
+"Ramen",
+"Tempura",
+"Wagashi"
+],
+"drink": [
+"Green Tea"
+]
+},
+"JO": {
+"food": [
+"Mansaf"
+],
+"drink": [
+"Arabic coffee",
+"Mint lemonade",
+"Arak"
+]
+},
+"KZ": {
+"food": [
+"Beshbarmak"
+],
+"drink": [
+"Kumis"
+]
+},
+"KE": {
+"food": [
+"Ugali",
+"Sukuma wiki",
+"Githeri",
+"Chapati",
+"Nyama choma"
+],
+"drink": [
+"Tea",
+"Dawa cocktail"
+]
+},
+"KI": {
+"food": [
+"Palusami"
+],
+"drink": [
+"Karewe"
+]
+},
+"KP": {
+"food": [
+"Raengmyŏn",
+"Kimchi"
+],
+"drink": [
+"Kim Jong-un"
+]
+},
+"KR": {
+"food": [
+"Kimchi",
+"Bulgogi",
+"Bibimbap",
+"Jajangmyeon",
+"Bingsu",
+"Tteokbokki"
+],
+"drink": [
+"Soju"
+]
+},
+"XK": {
+"food": [
+"Flia"
+]
+},
+"KW": {
+"food": [
+"Machboos Laham"
+],
+"drink": [
+"Arabic coffee"
+]
+},
+"KG": {
+"food": [
+"Beshbarmak"
+],
+"drink": [
+"Jarma"
+]
+},
+"LA": {
+"food": [
+"Larb/laap",
+"Sticky rice",
+"Tam mak hoong"
+],
+"drink": [
+"Lao-Lao"
+]
+},
+"LV": {
+"food": [
+"Layered rye bread",
+"Sklandrausis",
+"Jāņi cheese",
+"Grey peas"
+],
+"drink": [
+"Riga Black Balsam"
+]
+},
+"LB": {
+"food": [
+"Kibbeh",
+"Tabbouleh"
+],
+"drink": [
+"Arak"
+]
+},
+"LS": {
+"food": [
+"Pap-pap"
+],
+"drink": [
+"Tholoana"
+]
+},
+"LR": {
+"food": [
+"Dumboy"
+],
+"drink": [
+"Ginger beer"
+]
+},
+"LY": {
+"food": [
+"Couscous"
+],
+"drink": [
+"Libyan tea",
+"Arabic coffee"
+]
+},
+"LI": {
+"food": [
+"Käsknöpfle"
+],
+"drink": [
+"Blauburgunder"
+]
+},
+"LT": {
+"food": [
+"Bigos",
+"Cepelinai",
+"Šaltibarščiai"
+],
+"drink": [
+"Midus",
+"Gira"
+]
+},
+"LU": {
+"food": [
+"Judd mat Gaardebounen"
+],
+"drink": [
+"Crémant"
+]
+},
+"MG": {
+"food": [
+"Romazava"
+],
+"drink": [
+"Rum"
+]
+},
+"MY": {
+"food": [
+"Nasi lemak",
+"Satay",
+"Roti Canai"
+],
+"drink": [
+"Teh tarik"
+]
+},
+"MV": {
+"food": [
+"Mas huni"
+]
+},
+"ML": {
+"food": [
+"Tiguadege na"
+],
+"drink": [
+"Green tea"
+]
+},
+"MT": {
+"food": [
+"Stuffat tal-fenek"
+],
+"drink": [
+"Kinnie"
+]
+},
+"MH": {
+"food": [
+"Barramundi cod"
+],
+"drink": [
+"Coconut Water"
+]
+},
+"MU": {
+"food": [
+"Dholl",
+"Puri"
+],
+"drink": [
+"Alouda"
+]
+},
+"MX": {
+"food": [
+"Taco",
+"Mole poblano",
+"Chiles en nogada"
+],
+"drink": [
+"Tequila"
+]
+},
+"MD": {
+"food": [
+"Mămăligă",
+"Ghivetch"
+],
+"drink": [
+"Divin"
+]
+},
+"MC": {
+"food": [
+"Barbagiuan"
+],
+"drink": [
+"Champagne"
+]
+},
+"MN": {
+"food": [
+"Buuz"
+],
+"drink": [
+"Airag"
+]
+},
+"ME": {
+"food": [
+"Njeguški pršut"
+],
+"drink": [
+"Rakija"
+]
+},
+"MA": {
+"food": [
+"Couscous",
+"Tagine"
+],
+"drink": [
+"Moroccan mint tea"
+]
+},
+"MM": {
+"food": [
+"Mohinga",
+"Lahpet thoke"
+],
+"drink": [
+"Lahpet yay"
+]
+},
+"NR": {
+"food": [
+"Coconut fish"
+],
+"drink": [
+"Iced Coffee"
+]
+},
+"NP": {
+"food": [
+"Gundruk",
+"Dhido"
+],
+"drink": [
+"Raksi"
+]
+},
+"NL": {
+"food": [
+"Stamppot",
+"Soused herring"
+],
+"drink": [
+"Jenever",
+"Heineken"
+]
+},
+"NZ": {
+"food": [
+"Meat pie",
+"Bacon and egg pie",
+"Lamb",
+"Pavlova"
+],
+"drink": [
+"L&P",
+"Instant Coffee"
+]
+},
+"NI": {
+"food": [
+"Gallo pinto",
+"Nacatamal",
+"Vigorón"
+],
+"drink": [
+"Macuá"
+]
+},
+"NE": {
+"food": [
+"Dambou"
+],
+"drink": [
+"Biere"
+]
+},
+"NG": {
+"food": [
+"Tuwon shinkafa",
+"Jollof rice",
+"Pounded yam",
+"Egusi soup",
+"Indomie instant noodles"
+],
+"drink": [
+"Akpeteshie"
+]
+},
+"MK": {
+"food": [
+"Tavče gravče"
+],
+"drink": [
+"Rakija",
+"Boza"
+]
+},
+"NO": {
+"food": [
+"Fårikål"
+],
+"drink": [
+"Akvavit",
+"Solo"
+]
+},
+"OM": {
+"food": [
+"Shuwa"
+],
+"drink": [
+"Arabic coffee"
+]
+},
+"PK": {
+"food": [
+"Biryani",
+"Nihari",
+"Gulab jamun"
+],
+"drink": [
+"Sugarcane juice"
+]
+},
+"PS": {
+"food": [
+"Maqluba",
+"Musakhan",
+"Falafel"
+],
+"drink": [
+"Coffee",
+"Arak",
+"Mint lemonade"
+]
+},
+"PA": {
+"food": [
+"Sancocho"
+],
+"drink": [
+"Seco Herrerano"
+]
+},
+"PY": {
+"food": [
+"Sopa paraguaya"
+],
+"drink": [
+"Mate"
+]
+},
+"PE": {
+"food": [
+"Ceviche",
+"Pollo a la brasa"
+],
+"drink": [
+"Pisco sour",
+"Pisco"
+]
+},
+"PH": {
+"food": [
+"Adobo",
+"Sinigang",
+"Sisig",
+"Pancit",
+"Halo-halo",
+"Lechon"
+],
+"drink": [
+"Beer"
+]
+},
+"PL": {
+"food": [
+"Bigos",
+"Pierogi",
+"Kotlet schabowy"
+],
+"drink": [
+"Vodka"
+]
+},
+"PT": {
+"food": [
+"Bacalhau",
+"Caldo verde",
+"Cozido à portuguesa",
+"Pastel de Belem"
+],
+"drink": [
+"Port wine"
+]
+},
+"QA": {
+"food": [
+"Machboos"
+],
+"drink": [
+"Arabic coffee"
+]
+},
+"RO": {
+"food": [
+"Mămăligă",
+"Sarmale",
+"Mici"
+],
+"drink": [
+"Țuică"
+]
+},
+"RU": {
+"food": [
+"Beef stroganoff",
+"Chicken Kiev",
+"Pierogi",
+"Borscht",
+"Shchi",
+"Kasha"
+],
+"drink": [
+"Kvass"
+]
+},
+"RW": {
+"food": [
+"Isombe",
+"Ugali"
+],
+"drink": [
+"Ikigage",
+"Sorghum beer"
+]
+},
+"SM": {
+"food": [
+"Torta tre monti"
+],
+"drink": [
+"Biancale"
+]
+},
+"SA": {
+"food": [
+"Saleeg",
+"Kabsa",
+"Jareesh"
+],
+"drink": [
+"Arabic coffee"
+]
+},
+"SN": {
+"food": [
+"Thieboudienne"
+],
+"drink": [
+"Bissap"
+]
+},
+"RS": {
+"food": [
+"Ćevapčići",
+"Pljeskavica",
+"Gibanica",
+"Karađorđeva steak",
+"Sarma",
+"Pasulj"
+],
+"drink": [
+"Rakija",
+"Šljivovica"
+]
+},
+"SG": {
+"food": [
+"Chilli crab",
+"Hainanese chicken rice",
+"Hokkien mee"
+],
+"drink": [
+"Kopi"
+]
+},
+"SK": {
+"food": [
+"Pirohy",
+"Bryndzové halušky"
+],
+"drink": [
+"Borovička"
+]
+},
+"SI": {
+"food": [
+"Cremeschnitte",
+"Buckwheat",
+"Dumpling",
+"Štruklji",
+"Idrijski žlikrofi",
+"Carniolan sausage"
+],
+"drink": [
+"Schnapps",
+"Cockta"
+]
+},
+"SO": {
+"food": [
+"Bariis Iskukaris"
+],
+"drink": [
+"Shah hawaash"
+]
+},
+"ZA": {
+"food": [
+"Bobotie",
+"Mieliepap",
+"Braai",
+"Boerewors",
+"Chakalaka"
+]
+},
+"ES": {
+"food": [
+"Tortilla de patatas"
+],
+"drink": [
+"Sangria",
+"Punch",
+"Red wine",
+"Orange juice"
+]
+},
+"LK": {
+"food": [
+"Rice and curry",
+"Kottu"
+],
+"drink": [
+"Tea"
+]
+},
+"SR": {
+"food": [
+"Pom"
+],
+"drink": [
+"Kasiri"
+]
+},
+"SE": {
+"food": [
+"Köttbullar",
+"Kräftskiva",
+"Surströmming",
+"Pickled herring",
+"Ostkaka",
+"Smörgåstårta"
+],
+"drink": [
+"Brännvin",
+"Punsch",
+"Akvavit",
+"Julmust"
+]
+},
+"CH": {
+"food": [
+"Fondue",
+"Muesli",
+"Raclette",
+"Rösti",
+"Cervelat",
+"Zürcher geschnetzeltes"
+],
+"drink": [
+"Rivella",
+"Schweppes"
+]
+},
+"SY": {
+"food": [
+"Kibbeh"
+],
+"drink": [
+"Coffee",
+"Arak"
+]
+},
+"TJ": {
+"food": [
+"Osh palov",
+"Qurutob"
+],
+"drink": [
+"Green tea"
+]
+},
+"TW": {
+"food": [
+"Beef noodle soup",
+"Minced pork rice"
+],
+"drink": [
+"Bubble tea"
+]
+},
+"TZ": {
+"food": [
+"Chipsi mayai"
+],
+"drink": [
+"Konyagi",
+"Tea",
+"Coffee"
+]
+},
+"TH": {
+"food": [
+"Pad thai",
+"Pad gaprao",
+"Tom yum kung",
+"Som tam"
+],
+"drink": [
+"Thai tea"
+]
+},
+"TG": {
+"food": [
+"Fufu"
+],
+"drink": [
+"Tchakpallo"
+]
+},
+"TO": {
+"food": [
+"'ota 'ika"
+],
+"drink": [
+"Kava"
+]
+},
+"TT": {
+"food": [
+"Doubles",
+"Pelau",
+"Bake and shark",
+"Roti"
+],
+"drink": [
+"Queen's Park Swizzle"
+]
+},
+"TN": {
+"food": [
+"Couscous",
+"Brik/bric"
+],
+"drink": [
+"Tea"
+]
+},
+"TR": {
+"food": [
+"Doner kebab",
+"Dürüm",
+"Kuru fasulye",
+"Pilaf",
+"Kebap",
+"Baklava"
+],
+"drink": [
+"Raki",
+"Tea",
+"Ayran"
+]
+},
+"TV": {
+"food": [
+"Pulaka"
+],
+"drink": [
+"Kava"
+]
+},
+"UG": {
+"food": [
+"Matooke"
+],
+"drink": [
+"Waragi"
+]
+},
+"UA": {
+"food": [
+"Borscht",
+"Varenyky"
+],
+"drink": [
+"Horilka",
+"Kvass",
+"Kompot"
+]
+},
+"AE": {
+"food": [
+"Harees",
+"Shuwa"
+],
+"drink": [
+"Arabic coffee"
+]
+},
+"GB": {
+"food": [
+"Fry-up",
+"Fried chicken",
+"Fish and chips",
+"Sunday roast",
+"Roast beef",
+"Chicken tikka masala"
+],
+"drink": [
+"Tea"
+]
+},
+"US": {
+"food": [
+"Apple pie",
+"Cheeseburger",
+"Hamburger",
+"Hot dog",
+"Fried chicken",
+"Salisbury steak"
+],
+"drink": [
+"Coffee"
+]
+},
+"AS": {
+"food": [
+"Palusami"
+]
+},
+"GU": {
+"food": [
+"Kelaguen",
+"Spam"
+]
+},
+"MP": {
+"food": [
+"Kelaguen"
+],
+"drink": [
+"Michelob Ultra"
+]
+},
+"PR": {
+"food": [
+"Lechon",
+"Mofongo",
+"Arroz con gandules"
+]
+},
+"VI": {
+"food": [
+"Funji"
+]
+},
+"UY": {
+"food": [
+"Chivito"
+],
+"drink": [
+"Mate",
+"Medio y medio"
+]
+},
+"UZ": {
+"food": [
+"Uzbek Plov"
+],
+"drink": [
+"Green tea"
+]
+},
+"VU": {
+"food": [
+"Laplap"
+],
+"drink": [
+"Kava drink"
+]
+},
+"VA": {
+"food": [
+"Fettuccine alla Papalina (unofficial)"
+],
+"drink": [
+"Wine"
+]
+},
+"VE": {
+"food": [
+"Pabellón criollo",
+"Arepa"
+],
+"drink": [
+"Rum",
+"Tizana"
+]
+},
+"YE": {
+"food": [
+"Saltah"
+],
+"drink": [
+"Arabic coffee",
+"Qishr",
+"Naqe'e Al Zabib"
+]
+},
+"ZM": {
+"food": [
+"Nshima"
+],
+"drink": [
+"Munkoyo"
+]
+},
+"ZW": {
+"food": [
+"Sadza"
+],
+"drink": [
+"Chibuku"
+]
+},
+"BM": {
+"drink": [
+"Rum swizzle",
+"Dark N' Stormy"
+]
+},
+"CW": {
+"drink": [
+"Curaçao liqueur"
+]
+},
+"KN": {
+"drink": [
+"Rum"
+]
+},
+"LC": {
+"drink": [
+"Rum"
+]
+},
+"VC": {
+"drink": [
+"Apple Juice"
+]
+},
+"MW": {
+"drink": [
+"Thobwa"
+]
+},
+"MR": {
+"drink": [
+"Tea",
+"Zrig"
+]
+},
+"MZ": {
+"drink": [
+"Tipo Tinto"
+]
+},
+"NA": {
+"drink": [
+"Oshikundu",
+"Beer"
+]
+},
+"ST": {
+"drink": [
+"Palm Wine"
+]
+},
+"SC": {
+"drink": [
+"Buka"
+]
+},
+"SL": {
+"drink": [
+"Poyo"
+]
+},
+"SS": {
+"drink": [
+"Araqi"
+]
+},
+"SD": {
+"drink": [
+"Roselle",
+"Araqi"
+]
+},
+"MO": {
+"drink": [
+"Coffee"
+]
+},
+"TL": {
+"drink": [
+"Arrak"
+]
+},
+"VN": {
+"drink": [
+"Primarily Vietnamese iced coffee"
+]
+},
+"TM": {
+"drink": [
+"Chal"
+]
+},
+"CK": {
+"drink": [
+"Tumunu"
+]
+},
+"PF": {
+"drink": [
+"Lager"
+]
+},
+"FM": {
+"drink": [
+"Sakau"
+]
+},
+"NC": {
+"drink": [
+"Wine"
+]
+},
+"NU": {
+"drink": [
+"Coconut Water"
+]
+},
+"PW": {
+"drink": [
+"Coconut Water"
+]
+},
+"PG": {
+"drink": [
+"Kava"
+]
+},
+"PN": {
+"drink": [
+"Ti' punch"
+]
+},
+"WS": {
+"drink": [
+"Kava"
+]
+},
+"SB": {
+"drink": [
+"Kava"
+]
+},
+"TK": {
+"drink": [
+"Kava"
+]
+},
+"WF": {
+"drink": [
+"Kava"
+]
+},
+"s:AL": {
+"food": [
+"Yellowhammer cookie",
+"Pecan (nut)",
+"Blackberry (fruit)",
+"Peach (tree fruit)",
+"Lane cake",
+"Sweet potato (vegetable)",
+"Peanut (legume)"
+],
+"drink": [
+"Clyde May’s Whiskey"
+]
+},
+"s:AR": {
+"food": [
+"Rice (grain)",
+"Vitis aestivalis (grape)",
+"Pecan (nut)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:CA": {
+"food": [
+"Almond (nut)",
+"California golden chanterelle (mushroom)"
+]
+},
+"s:CT": {
+"food": [
+"Pizza (food)"
+]
+},
+"s:DE": {
+"food": [
+"Sweet goldenrod (herb)",
+"Peach pie (dessert)",
+"Strawberry (fruit)"
+],
+"drink": [
+"Milk",
+"Orange Crush"
+]
+},
+"s:FL": {
+"food": [
+"Orange (fruit)",
+"Key lime pie",
+"Tupelo honey"
+],
+"drink": [
+"Orange juice"
+]
+},
+"s:GA": {
+"food": [
+"Vidalia sweet onion (vegetable)",
+"Peach (fruit)",
+"Grits (prepared food)"
+]
+},
+"s:ID": {
+"food": [
+"Huckleberry (fruit)",
+"Potato (vegetable)"
+]
+},
+"s:IL": {
+"food": [
+"Popcorn (snack food)",
+"GoldRush Apple (Malus × domestica) (fruit)",
+"Sweet corn (vegetable)",
+"Pumpkin pie",
+"Corn (grain)",
+"Soybean"
+]
+},
+"s:IN": {
+"food": [
+"Popcorn (snack food)"
+],
+"drink": [
+"Water"
+]
+},
+"s:IA": {
+"food": [
+"Pork Tenderloin (food)"
+]
+},
+"s:KS": {
+"food": [
+"Sandhill plum (fruit)"
+]
+},
+"s:KY": {
+"food": [
+"Blackberry (fruit)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:LA": {
+"food": [
+"Strawberry (fruit)",
+"Mayhaw jelly (jellies)",
+"Natchitoches meat pie",
+"Sweet potato (vegetable)",
+"Gumbo (cuisine)"
+]
+},
+"s:ME": {
+"food": [
+"Blueberry",
+"Wintergreen (herb)",
+"Blueberry pie (dessert)",
+"Whoopie pie (treat)",
+"Maple syrup (sweetener)"
+],
+"drink": [
+"Moxie"
+]
+},
+"s:MD": {
+"food": [
+"Smith Island Cake (dessert)",
+"Blue crab (crustacean)"
+],
+"drink": [
+"Milk",
+"Rye whiskey",
+"Orange Crush"
+]
+},
+"s:MA": {
+"food": [
+"Muffin",
+"Baked (bean)",
+"Cranberry",
+"Boston cream pie (dessert)",
+"Chocolate chip cookie",
+"Boston cream doughnut"
+],
+"drink": [
+"Cranberry juice"
+]
+},
+"s:MI": {
+"food": [
+"Manoomin (native grain)"
+]
+},
+"s:MN": {
+"food": [
+"Blueberry",
+"Wild rice (grain)",
+"Morel (mushroom)",
+"Honeycrisp (fruit)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:MS": {
+"food": [
+"Blueberry (fruit)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:MO": {
+"food": [
+"Walnut (tree nut)",
+"Norton/Cynthiana (grape)",
+"Ice cream cone (dessert)"
+]
+},
+"s:MT": {
+"food": [
+"Huckleberry (fruit)"
+]
+},
+"s:NH": {
+"food": [
+"Pumpkin (fruit)",
+"White potato (vegetable)"
+],
+"drink": [
+"Apple cider"
+]
+},
+"s:NJ": {
+"food": [
+"Northern highbush blueberry (fruit)",
+"Sandwich"
+],
+"drink": [
+"Cranberry juice"
+]
+},
+"s:NM": {
+"food": [
+"New Mexico chile (vegetable)",
+"Bizcochito (cookie)"
+]
+},
+"s:NY": {
+"food": [
+"Apple (fruit)",
+"Muffin",
+"Yogurt (snack)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:NC": {
+"food": [
+"Sweet potato (vegetable)",
+"Blueberry (blue berry)",
+"Strawberry (red berry)",
+"Scuppernong (fruit)",
+"Moravian cookie"
+],
+"drink": [
+"Milk"
+]
+},
+"s:ND": {
+"food": [
+"Chokecherry (fruit)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:OH": {
+"food": [
+"Tomato (fruit)",
+"Pawpaw (native fruit)",
+"Buckeye (nut)"
+],
+"drink": [
+"Tomato juice"
+]
+},
+"s:OK": {
+"food": [
+"Oklahoma state meal",
+"Strawberry (fruit)",
+"Watermelon (vegetable)",
+"Ribeye (steak)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:OR": {
+"food": [
+"Hazelnut",
+"Pacific golden chanterelle (mushroom)",
+"Pear (fruit)",
+"Potato (vegetable)",
+"T-bone steak"
+],
+"drink": [
+"Milk"
+]
+},
+"s:RI": {
+"food": [
+"Rhode Island Greening (fruit)",
+"Calamari (appetizer)"
+],
+"drink": [
+"Coffee milk",
+"Milk",
+"South Carolina-grown tea"
+]
+},
+"s:SC": {
+"food": [
+"Peach (fruit)",
+"Boiled peanuts (snack food)",
+"Collard greens (vegetable)",
+"Barbecue (picnic cuisine)"
+]
+},
+"s:SD": {
+"food": [
+"Kuchen (dessert)",
+"Frybread"
+],
+"drink": [
+"Milk"
+]
+},
+"s:TN": {
+"food": [
+"Tomato (fruit)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:TX": {
+"food": [
+"Chili (dish)",
+"Grapefruit",
+"Jalapeño (pepper)",
+"Chiltepin (native pepper)",
+"Sweet onion (vegetable)",
+"Pecan (health nut)",
+"Tortilla chip (snack)",
+"Pan de campo (bread)"
+]
+},
+"s:UT": {
+"food": [
+"Cherry (fruit)",
+"Sugar beet (historic vegetable)",
+"Spanish sweet onion (vegetable)"
+]
+},
+"s:VT": {
+"food": [
+"Maple (flavor)",
+"Apple (fruit)",
+"Apple pie",
+"Gilfeather Turnip (vegetable)"
+],
+"drink": [
+"Milk"
+]
+},
+"s:WA": {
+"food": [
+"Apple (fruit)",
+"Sweet onion (vegetable)"
+],
+"drink": [
+"Coffee"
+]
+},
+"s:WV": {
+"food": [
+"Golden Delicious apple (fruit)"
+]
+},
+"s:WI": {
+"food": [
+"Corn (grain)",
+"Cranberry (fruit)",
+"Kringle (pastry)",
+"Cheese (dairy product)"
+],
+"drink": [
+"Milk",
+"Brandy old fashioned",
+"District of Columbia"
+]
+},
+"s:AZ": {
+"drink": [
+"Lemonade"
+]
+},
+"s:HI": {
+"drink": [
+"ʻAwa"
+]
+},
+"s:NE": {
+"drink": [
+"Milk",
+"Kool-Aid"
+]
+},
+"s:NV": {
+"drink": [
+"Picon Punch"
+]
+},
+"s:PA": {
+"drink": [
+"Milk"
+]
+},
+"s:VA": {
+"drink": [
+"Milk",
+"George Washington's Rye Whiskey"
+]
+}
+}

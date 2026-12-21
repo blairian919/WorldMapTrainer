@@ -197,6 +197,7 @@ aside{display:flex;flex-direction:column;gap:16px}
 .wiki{font-size:15px;margin:14px 0 8px;line-height:1.55}
 .wiki p{margin:0 0 8px}
 .culh{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.foodh{margin:18px 0 6px;font-size:16px}
 .info a{color:inherit;font-weight:700;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);font-size:20px}
 .btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pink);color:var(--on-pink,#fff);font-weight:700}
@@ -421,12 +422,13 @@ Promise.all([getJSON('countries.json'), getJSON('world.json'), getJSON('water.js
 let capInfo = null;
 $('hlsel').onchange = e => { const k = hlKind(); if (k) HL.keys[k] = e.target.value; HL.only = null; paint(); };
 getJSON('capinfo.json').then(c => { capInfo = c; }).catch(() => {});
-let culture = {};
+let foods = {}, culture = {};
 let cultFB = {};
 getJSON('culturefb.json').then(f => { cultFB = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 let figs = {};
 getJSON('figures.json').then(f => { figs = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('culture.json').then(c => { culture = c; if (S.sel) showInfo(S.sel); }).catch(() => {});
+getJSON('food.json').then(f => { foods = f; if (S.sel) showInfo(S.sel); }).catch(() => {});
 getJSON('wiki.json').then(w => { wiki = w; if (S.sel) showInfo(S.sel); }).catch(() => {});
 function loadFlags() { return flags ? Promise.resolve(flags) : Promise.all([getJSON('flags.json'), getJSON('sflags.json').catch(() => ({}))]).then(([f, s]) => (flags = Object.assign(f, s))); }
 
@@ -1254,7 +1256,8 @@ function showInfo(id) {
   const ph = cp ? `<figure class="cap"><img id="capimg" alt="${esc(cp.city)}"><figcaption><b>${esc(cp.city)}</b>, the capital${cp.credit ? `<br>Photo: ${esc(cp.credit)}${cp.license ? ' (' + esc(cp.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cp.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}</figcaption></figure>` : '';
   wb.innerHTML = `<h2>About ${esc(nameOf(id))}</h2><div class="about">${ph}<div>${wikiHTML || '<p class="note">No Wikipedia summary for this one yet.</p>'}${link}</div></div>`;
   const cu = key.startsWith('w:') ? null : culture[key], cf = (S.kind === 'countries' || S.kind === 'globe') ? cultFB[id] : null;
-  if (cu?.extract || cf) {
+  const fd = key.startsWith('w:') ? null : foods[key];
+  if (cu?.extract || cf || fd) {
     let h = '<h2 class="culh">Culture</h2>';
     if (cu?.extract) {
       const fig = cu.img ? `<figure class="cap"><img id="culimg" alt="Culture of ${esc(nameOf(id))}"><figcaption>Photo: ${esc(cu.img.credit)}${cu.img.license ? ' (' + esc(cu.img.license) + ')' : ''}, <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(cu.img.file)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : '';
@@ -1265,6 +1268,9 @@ function showInfo(id) {
       const rows = [['National symbols', cf.symbols], ['National colors', cf.colors], ['National anthem', cf.anthem], ['National holiday', cf.holiday], ['Religions', cf.religions], ['Ethnic groups', cf.ethnic],
         ['UNESCO World Heritage Sites', cf.heritage && (cf.heritage + (cf.sites?.length ? '. Including: ' + cf.sites.join('; ') : ''))]].filter(r => r[1]);
       h += `<dl class="facts cult">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="src">Culture facts: CIA World Factbook (2025–26 data).</p>`;
+    }
+    if (fd) {
+      h += `<h3 class="foodh">Food and drink</h3><dl class="facts cult">${fd.food ? `<dt>${key.startsWith('s:') ? 'Official state foods' : 'Popular dishes'}</dt><dd>${esc(fd.food.join(', '))}</dd>` : ''}${fd.drink ? `<dt>${key.startsWith('s:') ? 'Official state drinks' : 'Popular drinks'}</dt><dd>${esc(fd.drink.join(', '))}</dd>` : ''}</dl><p class="src">Food and drink: Wikipedia, ${key.startsWith('s:') ? 'lists of U.S. state foods and beverages' : 'lists of national dishes and national drinks'}.</p>`;
     }
     wb.insertAdjacentHTML('beforeend', h);
     if (cu?.img) fetch(`culture/${key.replace(':', '-')}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { const im = $('culimg'); if (b && im && S.sel === id) im.src = URL.createObjectURL(b); else if (im) im.closest('figure').remove(); }).catch(() => {});
