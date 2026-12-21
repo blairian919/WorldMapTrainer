@@ -4,10 +4,10 @@ F=json.load(open('/tmp/src/foodfinal2.json')); T=dict(F['title']); INFO=F['info'
 R=json.load(open('/tmp/src/review_items.json'))
 FD=json.load(open('/tmp/repo/food.json'))
 # photo review rejects (contact-sheet numbers)
-rej=[4,15,18,31,43,53,68,69,71,83,90,96,103,124,143,144,184,190,216,243,244,251,255,269,276,288,293,326,335,342,344,353,373,396,405,422,437,440,451,453]
+rej=[4,15,18,31,43,53,68,69,71,83,90,96,124,143,144,190,216,243,244,255,269,276,293,326,335,342,344,353,373,396,405,422,437,440,451,453]
 badimg={R[i][0] for i in rej}
 # article fixes
-for n in ['Gallo','Barramundi cod','Biere','Sibebe','Michelob Ultra','Rice and curry']: T.pop(n,None)
+for n in ['Gallo','Biere','Sibebe','Michelob Ultra','Rice and curry']: T.pop(n,None)
 T['Adobo']='Adobo (Filipino dish)'; T['Tea']='Tea'
 T['Poulet moambé']='Moambe chicken'; T['Poulet à la moambé']='Moambe chicken'
 # junk in food.json
@@ -68,6 +68,7 @@ for n in sorted(used):
     if not a or a not in INFO: continue
     inf=INFO[a]; rec={'a':inf['title'],'d':first(inf['ext'])}
     if a=='Bryndzové halušky': rec['d']='Bryndzové halušky is one of the national dishes in Slovakia. This meal consists of halušky (boiled lumps of potato dough similar in appearance to gnocchi) and bryndza (a soft sheep cheese).'
+    if a=='Humpback grouper': rec['d']='The humpback grouper (Chromileptes altivelis), also known as the panther grouper or barramundi cod, is a species of marine ray-finned fish.'
     if not rec['d']: print('no desc',n,a)
     img=inf.get('img')
     if img and img not in badimg and img in META:
