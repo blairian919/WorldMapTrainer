@@ -109,6 +109,7 @@ svg.map:active{cursor:grabbing}
 .w.on.line{stroke-width:2.4}
 .w.on.learned.poly,.w.on.learned.lake{fill:var(--citron)}
 .w.on.learned.line{stroke:var(--citron)}
+.w.on.hl.poly,.w.on.hl.lake{fill:var(--hl)}.w.on.hl.line{stroke:var(--hl);stroke-width:3.2}.w.on.hl.dim{opacity:.28}
 .hit{fill:none;stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;pointer-events:none}
 .hit.on{pointer-events:stroke;cursor:pointer}
 .hit.lakehit{stroke-width:8}
@@ -1019,8 +1020,9 @@ function bindItems(sel, idOf) {
     .on('click', (e, d) => { tip.style.display = 'none'; if (e.detail > 1) return; onPick(idOf(d)); }); // the 2nd click of a double-click only zooms
 }
 // ---------- highlight places by a property (Explore: countries, globe, US states) ----------
-const HL = { keys: { c: '', s: '' }, only: null, fold: false };
-const hlKind = () => S.mode !== 'explore' ? null : S.kind === 'states' ? 's' : S.kind === 'countries' || S.kind === 'globe' ? 'c' : null;
+const HL = { keys: { c: '', s: '', wr: '', wl: '', wo: '', ws: '' }, only: null, fold: false };
+const WHLK = { 'Rivers': 'wr', 'Lakes': 'wl', 'Oceans': 'wo', 'Seas, gulfs and bays': 'ws' };
+const hlKind = () => S.mode !== 'explore' ? null : S.kind === 'states' ? 's' : S.kind === 'countries' || S.kind === 'globe' ? 'c' : S.kind === 'water' ? WHLK[S.cur.water] : null;
 const CATC = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f', '#ff9da7', '#7f7f7f'];
 const SEQC = ['#fde9b8', '#f6b26b', '#e3754a', '#b8424f', '#6d2a5c'];
 const stYear = s => +(s.statehood.match(/\d{4}/) || [0])[0];
@@ -1048,6 +1050,31 @@ const HLSETS = {
     co2: { label: 'CO₂ per person', num: c => c.co2, f: v => v.toFixed(1) + ' t' },
     gdptot: { label: 'Size of economy (GDP)', num: c => c.gdptot, f: v => '$' + (v >= 1e12 ? (v / 1e12).toFixed(1) + 'T' : v >= 1e9 ? Math.round(v / 1e9) + 'B' : Math.round(v / 1e6) + 'M') },
   },
+  wr: {
+    flow: { label: 'Direction it flows (source to mouth)', cats: ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], v: p => p.flow },
+    ends: { label: 'Where it ends up', cats: ['Atlantic Ocean', 'Pacific Ocean', 'Indian Ocean', 'Arctic Ocean', 'Mediterranean or Black Sea', 'Inland (never reaches the ocean)', 'Another river'], v: p => p.ends },
+    len: { label: 'Length', num: p => p.len, f: v => fmt(Math.round(v)) + ' km' },
+    dis: { label: 'Water flow at the mouth', num: p => p.dis, f: v => fmt(Math.round(v)) + ' m³/s' },
+    basin: { label: 'Area it drains (basin)', num: p => p.basin, f: v => fmt(Math.round(v)) + ' km²' },
+    nc: { label: 'Countries it flows through', num: p => p.nc, f: v => fmt(v) },
+  },
+  wl: {
+    salt: { label: 'Fresh or salty', cats: ['Fresh water', 'Slightly salty', 'Salty'], v: p => p.salt },
+    ltype: { label: 'Natural or reservoir', cats: ['Natural lake', 'Reservoir (made by a dam)'], v: p => p.ltype },
+    area: { label: 'Area', num: p => p.area, f: v => fmt(Math.round(v)) + ' km²' },
+    depth: { label: 'Deepest point', num: p => p.depth, f: v => fmt(Math.round(v)) + ' m' },
+    elev: { label: 'Height above sea level', num: p => p.elev, f: v => fmt(Math.round(v)) + ' m' },
+    nc: { label: 'Countries it touches', num: p => p.nc, f: v => fmt(v) },
+  },
+  wo: {
+    area: { label: 'Area (whole ocean)', num: p => p.area, f: v => Math.round(v / 1e6) + ' million km²', bins: [50e6, 120e6] },
+    depth: { label: 'Deepest point', num: p => p.depth, f: v => fmt(Math.round(v)) + ' m', bins: [6000, 9000] },
+  },
+  ws: {
+    ocean: { label: 'Part of which ocean', cats: ['Atlantic Ocean', 'Pacific Ocean', 'Indian Ocean', 'Arctic Ocean', 'Southern Ocean', 'Between the Pacific and Indian oceans', 'Inland (no ocean outlet)'], v: p => p.ocean },
+    area: { label: 'Area', num: p => p.area, f: v => fmt(Math.round(v)) + ' km²' },
+    depth: { label: 'Deepest point', num: p => p.depth, f: v => fmt(Math.round(v)) + ' m' },
+  },
   s: {
     region: { label: 'Census region', cats: ['Northeast', 'Midwest', 'South', 'West'], v: s => s.region },
     era: { label: 'When it became a state', cats: ['Original 13 (1787–1790)', '1791–1850', '1851–1900', '1901 or later'], v: s => s.order <= 13 ? 'Original 13 (1787–1790)' : stYear(s) <= 1850 ? '1791–1850' : stYear(s) <= 1900 ? '1851–1900' : '1901 or later' },
@@ -1068,13 +1095,15 @@ const HLSETS = {
     commute: { label: 'Average commute', num: s => s.commute, f: v => v.toFixed(1) + ' min' },
   },
 };
-const hlSrc = k => k === 's' ? ST : C;
+let WP = null;
+const hlSrc = k => { if (k === 's') return ST; if (k && k[0] === 'w') { if (!WP) { WP = {}; for (const f of waterFeats) WP[f.id] = f.properties; } return WP; } return C; };
+const hlAll = k => { const src = Object.values(hlSrc(k)); if (k && k[0] === 'w') { const t = Object.keys(WHLK).find(x => WHLK[x] === k); return src.filter(p => p.type === t); } return src; };
 let hlCache = null;
 function hlInfo() {
   const k = hlKind(); if (!k) return null;
   const D = HLSETS[k][HL.keys[k]]; if (!D) return null;
   const ck = k + HL.keys[k]; if (hlCache && hlCache.ck === ck) return hlCache;
-  const all = Object.values(hlSrc(k));
+  const all = hlAll(k);
   let res;
   if (D.cats) {
     const cnt = {}; for (const c of all) { const v = D.v(c); if (v) cnt[v] = (cnt[v] || 0) + 1; }
@@ -1107,7 +1136,7 @@ function renderHL() {
     $('hlsel').value = HL.keys[k];
   }
   const info = hlInfo();
-  const where = k === 's' ? 'Counts are for all 50 states.' : 'Counts are worldwide.';
+  const where = k === 's' ? 'Counts are for all 50 states.' : k[0] === 'w' ? `Counts are for all ${hlAll(k).length} ${S.cur.water.toLowerCase()} on the site.` : 'Counts are worldwide.';
   $('hllegend').innerHTML = !info ? '' : HL.fold ? '<a href="#" class="fold">Show key</a>' : info.items.map((it, i) => `<button data-i="${i}" class="${HL.only != null && HL.only !== i ? 'off' : ''}" style="--hl:${it.col}"><i></i>${esc(it.label)}<small>${it.n}</small></button>`).join('') + `<p class="note" style="margin:4px 0 0;font-size:12px">${where} Click a group to show only it. <a href="#" class="fold">Hide key</a></p>`;
   $('hllegend').querySelectorAll('.fold').forEach(a => a.onclick = e => { e.preventDefault(); HL.fold = !HL.fold; renderHL(); });
   $('hllegend').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; HL.only = HL.only === i ? null : i; renderHL(); paint(); });
@@ -1118,7 +1147,7 @@ function paint() {
   if (!gRoot) return;
   const hli = hlInfo(), src = hlSrc(hlKind());
   renderHL();
-  gRoot.selectAll('path.c[data-id],circle.dot[data-id]').each(function () {
+  gRoot.selectAll(S.kind === 'water' ? 'path.w.on[data-id]' : 'path.c[data-id],circle.dot[data-id]').each(function () {
     const c = src[this.dataset.id], use = hli && !(S.kind === 'globe' && this.dataset.layer !== 'c'), i = use && c ? hli.of(c) : null;
     this.classList.toggle('hl', !!use);
     this.classList.toggle('dim', !!use && (i == null || (HL.only != null && HL.only !== i)));
@@ -1168,7 +1197,12 @@ function showInfo(id) {
     }).catch(() => {});
   } else if (S.kind === 'water') {
     const f = waterFeats.find(f => f.id === id);
-    box.innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(f.properties.name)}</h2><p class="off">${esc(f.properties.type.replace(/s$/, '').replace('Seas, gulfs and bay', 'Sea, gulf or bay'))}</p>${wk?.desc ? `<p>${esc(wk.desc)}.</p>` : ''}`;
+    const p = f.properties, km2 = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' million km²' : fmt(v) + ' km²';
+    const rows = p.type === 'Rivers' ? [['Length', p.len && fmt(p.len) + ' km'], ['Flows', p.flow && p.flow.toLowerCase() + ' overall (source to mouth)'], ['Flows into', p.into], ['Ends up in', p.ends], ['Water flow at the mouth', p.dis && fmt(p.dis) + ' m³ per second'], ['Area it drains', p.basin && km2(p.basin)], ['Countries it flows through', p.nc]]
+      : p.type === 'Lakes' ? [['Area', p.area && km2(p.area)], ['Deepest point', p.depth && fmt(p.depth) + ' m'], ['Height above sea level', p.elev != null && fmt(p.elev) + ' m' + (p.elev < 0 ? ' (below sea level)' : '')], ['Water', p.salt], ['Type', p.ltype], ['Countries it touches', p.nc]]
+      : [['Area', p.area && km2(p.area) + (p.whole ? ` (whole ${p.whole} Ocean)` : '')], ['Deepest point', p.depth && fmt(p.depth) + ' m'], ['Part of', p.ocean]];
+    box.innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(p.name)}</h2><p class="off">${esc(p.type.replace(/s$/, '').replace('Seas, gulfs and bay', 'Sea, gulf or bay'))}</p>${wk?.desc ? `<p>${esc(wk.desc)}.</p>` : ''}
+      <dl class="facts">${rows.filter(r => r[1] != null && r[1] !== false && r[1] !== '').map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(String(b))}</dd>`).join('')}</dl><p class="src">Facts: Wikidata (CC0), with clear errors corrected by hand. Lengths and flows are approximate, and sources often disagree.</p>`;
   } else {
     const c = C[id];
     const plural = t => { t = t.toLowerCase(); return /y$/.test(t) && !/ey$/.test(t) ? t.slice(0, -1) + 'ies' : /s$/.test(t) ? t : t + 's'; };
