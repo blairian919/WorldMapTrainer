@@ -1,8 +1,8 @@
 // Optional "Sign in to save" for worldmaptrainer.com (not used by the Claude version).
 // Progress always stays in the browser; signing in also keeps a copy in Supabase so it follows you between devices.
-const SUPABASE_URL = '';      // e.g. https://abcdefgh.supabase.co
-const SUPABASE_KEY = '';      // the public anon / publishable key (never the service_role key)
-const PROVIDERS = ['google']; // add 'apple' once Sign in with Apple is set up in Supabase
+const SUPABASE_URL = 'https://fvzpjxdvbqiizidsvbvf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_wkxuYraiGxzrADdw-Dkggg_3CuMstax'; // public publishable key
+const PROVIDERS = []; // add 'google' once it is enabled in Supabase, and 'apple' if set up
 
 if (SUPABASE_URL && SUPABASE_KEY) start();
 
@@ -49,7 +49,7 @@ async function start() {
     dlg.innerHTML = `<form method="dialog"><h2 id="authttl">Sign in to save</h2>
       <p>Keep your progress safe and pick up where you left off on any device. You don't need an account to use the site.</p>
       ${PROVIDERS.map(p => `<button type="button" class="prov" data-p="${p}">${ICONS[p]}Continue with ${NAMES[p]}</button>`).join('')}
-      <div class="or">or get a sign-in link by email</div>
+      <div class="or">${PROVIDERS.length ? 'or get a sign-in link by email' : 'Get a sign-in link by email'}</div>
       <input id="authmail" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address">
       <button type="button" class="prov" id="authsend">Email me a sign-in link</button>
       <p class="msg" id="authmsg" role="status"></p>
